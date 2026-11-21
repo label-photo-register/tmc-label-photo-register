@@ -14,7 +14,7 @@
 <script defer="" src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script defer="" src="app.js?v=2.4.0"></script>
+<script defer="" src="app.js?v=2.4.1"></script>
 </head>
 <body>
 <div class="app">
@@ -31,7 +31,7 @@
 <div class="layout">
 <aside class="sidebar">
 <div class="side-heading"><div><h2 data-i18n="savedLabels">已保存的标签</h2><p><span id="record-count">0</span> <span data-i18n="groupsUnit">组资料</span></p></div><button aria-label="＋ 新增标签" class="icon-button" data-i18n-aria-label="newLabel" data-i18n-title="newLabel" id="btn-side-new" title="＋ 新增标签">＋</button></div>
-<input aria-label="搜索记录" class="search-box" data-i18n-aria-label="searchAria" data-i18n-placeholder="searchPlaceholder" id="search-records" placeholder="搜索 Label / Lot / Part…" type="search"/>
+<input aria-label="搜索记录" class="search-box" data-i18n-aria-label="searchAria" data-i18n-placeholder="searchPlaceholder" id="search-records" placeholder="搜索 Label / Lot / 倉庫 / 儲位…" type="search"/>
 <div class="record-list" id="record-list"><div class="empty-side" data-i18n="noRecords">暂无记录。先拍一张标签照片吧。</div></div>
 <div class="cleanup-panel">
   <h3 data-i18n="exportStatusTitle">导出与清理</h3>
@@ -60,6 +60,8 @@
 <div class="form-grid">
 <label class="field"><span>Label No. *</span><input data-i18n-placeholder="phLabel" inputmode="numeric" name="labelNo" placeholder="例如 000001" required=""/></label>
 <label class="field"><span>Lot No.</span><input data-i18n-placeholder="phLot" name="lotNo" placeholder="例如 50077-2606-02"/></label>
+<label class="field"><span data-i18n="fieldWarehouse">倉庫編號</span><input data-i18n-placeholder="phWarehouse" name="warehouseNo" placeholder="例如 WH01"/></label>
+<label class="field"><span data-i18n="fieldLocation">儲位</span><input data-i18n-placeholder="phLocation" name="location" placeholder="例如 A-01-01"/></label>
 <label class="field span-2"><span data-i18n="fieldDescription">Description / 品名</span><textarea data-i18n-placeholder="phDesc" name="description" placeholder="识别到的完整品名" rows="2"></textarea></label>
 <label class="field"><span data-i18n="fieldSpec">Spec / 规格</span><input data-i18n-placeholder="phSpec" name="spec" placeholder="例如 Mixed"/></label>
 <label class="field"><span data-i18n="fieldPart">Part No. / 料号</span><input data-i18n-placeholder="phPart" name="partNo" placeholder="例如 1234567890123"/></label>

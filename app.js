@@ -3,7 +3,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const form = $('record-form');
-  const FIELD_KEYS = ['labelNo','lotNo','description','spec','partNo','netKg']; // Retain legacy data in IndexedDB/ZIP backups, but do not display/export unused fields.
+  const FIELD_KEYS = ['labelNo','lotNo','warehouseNo','location','description','spec','partNo','netKg']; // Preserve all existing record fields; newly added fields default to blank for older records.
   const DB_NAME = 'tmc_label_photo_register_1';
   const STORE = 'labels';
   let db;
@@ -134,6 +134,10 @@
     precisionApplied:'Teks disahkan dimasukkan ke {field}. Semak semula sebelum simpan.',precisionFail:'Pengecaman kawasan gagal: {error}',precisionBadArea:'Kawasan terlalu kecil. Pilih semula teks pada label.',
     precisionNoResult:'Tiada teks dikesan. Anda boleh taip teks betul terus.',precisionMissingResult:'Masukkan teks betul sebelum mengesahkan.'
   });
+  // Additional location fields: local data and QR Code remain editable in all 3 languages.
+  Object.assign(TRANSLATIONS.zh,{fieldWarehouse:'倉庫編號',fieldLocation:'儲位',phWarehouse:'例如 WH01',phLocation:'例如 A-01-01',searchPlaceholder:'搜索 Label / Lot / 倉庫 / 儲位…'});
+  Object.assign(TRANSLATIONS.en,{fieldWarehouse:'Warehouse No.',fieldLocation:'Storage Location',phWarehouse:'e.g. WH01',phLocation:'e.g. A-01-01',searchPlaceholder:'Search Label / Lot / Warehouse / Location…'});
+  Object.assign(TRANSLATIONS.ms,{fieldWarehouse:'No. Gudang',fieldLocation:'Lokasi Simpanan',phWarehouse:'cth. WH01',phLocation:'cth. A-01-01',searchPlaceholder:'Cari Label / Lot / Gudang / Lokasi…'});
   const LANG_KEY = 'label_photo_register_language';
   let lang = (()=>{try{return localStorage.getItem(LANG_KEY)||'zh';}catch(_){return 'zh';}})();
   if(!Object.prototype.hasOwnProperty.call(TRANSLATIONS, lang))lang='zh';
@@ -256,7 +260,7 @@
     $('record-count').textContent=records.length;refreshExportControls();
     const search=$('search-records').value.trim().toLowerCase();
     const list=$('record-list');list.replaceChildren();
-    const matched=records.filter(r=>['labelNo','lotNo','partNo','description'].some(k=>safeString(r.fields[k]).toLowerCase().includes(search)));
+    const matched=records.filter(r=>['labelNo','lotNo','warehouseNo','location','partNo','description','spec'].some(k=>safeString(r.fields[k]).toLowerCase().includes(search)));
     if(!matched.length){const el=document.createElement('div');el.className='empty-side';el.textContent=search?t('searchNone'):t('noRecords');list.append(el);}
     matched.forEach(r=>{
       const item=document.createElement('button');item.type='button';item.className='record-item'+(r.id===draft.id?' active':'');item.addEventListener('click',()=>{readForm();draft={...r,fields:{...r.fields},photos:[...r.photos]};loadToForm();renderList();window.scrollTo({top:0,behavior:'smooth'});});
@@ -905,7 +909,13 @@
     const part=pieces[pieces.length-2],net=pieces[pieces.length-1].replace(',','.');
     const lot=pieces[pieces.length-3];
     if(!first||!validLot(lot)||!/^[0-9]{9,18}$/.test(part)||!/^[0-9]{1,7}(?:\.[0-9]{1,4})?$/.test(net))return null;
-    return {labelNo:first[1],lotNo:cleanLot(lot),partNo:part,netKg:Number(net).toFixed(3)};
+    // The two positions immediately following NO. are warehouse and storage.
+    // Only accept the documented six-segment QR layout; never invent missing values.
+    const exactLayout=pieces.length===6;
+    const warehouse=exactLayout?pieces[1]:'';
+    const location=exactLayout?pieces[2]:'';
+    const validPosition=v=>v.length>0&&v.length<=80&&!/[\x00-\x1F]/.test(v);
+    return {labelNo:first[1],lotNo:cleanLot(lot),partNo:part,netKg:Number(net).toFixed(3),warehouseNo:validPosition(warehouse)?warehouse:'',location:validPosition(location)?location:''};
   }
   function qrImageCanvas(image, maxSide=1650){
     const scale=Math.min(1,maxSide/Math.max(image.width,image.height));
@@ -1110,7 +1120,7 @@
         const old=safeString(draft.fields[k]);
         // Rescue a prior OCR truncation e.g. 50077 -> 50077-2606-02.
         const completesLot=k==='lotNo'&&old&&!old.includes('-')&&v.startsWith(old+'-');
-        if(force||!old||completesLot||(qrParsed&&['labelNo','lotNo','partNo','netKg'].includes(k))){draft.fields[k]=v;form.elements.namedItem(k).value=v;}
+        if(force||!old||completesLot||(qrParsed&&['labelNo','lotNo','partNo','netKg','warehouseNo','location'].includes(k))){draft.fields[k]=v;form.elements.namedItem(k).value=v;}
       }
       draft.ocrRaw=raw+(qr?`\n\n[QR Code ${qrParsed?'VERIFIED':'RAW'}]\n${qr}`:'')+(detailRaw?`\n\n[Description / Spec 区域复核]\n${detailRaw}`:'');
       $('ocr-raw').textContent=draft.ocrRaw||t('ocrNone');
@@ -1118,7 +1128,7 @@
       const confidence=result?.data?.confidence;
       const missing=[['lotNo','Lot No.'],['description','Description'],['spec','Spec']].filter(([k])=>!draft.fields[k]).map(([,v])=>v);
       $('ocr-status').textContent=t('ocrStatusDone',{n:picked,confidence:Number.isFinite(confidence)?t('confidence',{pct:Math.round(confidence)}):''})
-        +(qrParsed?' · QR: Label/Lot/Part/Net ✓':' · QR: —');
+        +(qrParsed?' · QR: Label/Lot/Part/Net/Warehouse/Location ✓':' · QR: —');
       if(missing.length)notice(t('ocrMissing',{fields:missing.join(', ')})+(!qrParsed?'\n'+t('qrUnavailable'):''));
       else if(picked<4)notice(t('ocrFew'));
       else if(!qrParsed)notice(t('qrUnavailable'));
@@ -1149,10 +1159,10 @@
   function numOrEmpty(value){return value!=='' && value!==null && Number.isFinite(Number(value))?Number(value):safeString(value);}
   // One record per row. The first 3 columns are reserved for inline photos;
   // the data fields begin in column D (Label No.).
-  // One record per row. Photo placeholders belong to Excel columns A:C,
-  // the six requested fields begin at D; legacy fields are not exported.
+  // One record per row. Photo placeholders belong to Excel columns A:C;
+  // the eight visible fields begin at D; other legacy fields are not exported.
   function sheetRows(){return records.map(r=>{const f=r.fields;return [
-    safeString(f.labelNo),safeString(f.lotNo),safeString(f.description),safeString(f.spec),safeString(f.partNo),numOrEmpty(f.netKg)
+    safeString(f.labelNo),safeString(f.lotNo),safeString(f.warehouseNo),safeString(f.location),safeString(f.description),safeString(f.spec),safeString(f.partNo),numOrEmpty(f.netKg)
   ];});}
   async function imageForExcel(blob){
     // Use moderately compressed, high-enough resolution photos. Their displayed
@@ -1188,10 +1198,10 @@
       const sheet=wb.addWorksheet('Label Records',{views:[{state:'frozen',ySplit:3}]});
       const headers=[
         'Photo 1','Photo 2','Photo 3',
-        'Label No.','Lot No.','Description','Spec','Part No.','Net (KG)'
+        'Label No.','Lot No.','Warehouse No.','Storage Location','Description','Spec','Part No.','Net (KG)'
       ];
       // Excel column widths 15 ≈ 110px; the image remains within a 1.03-inch square.
-      const widths=[15,15,15,16,19,44,39,23,16];
+      const widths=[15,15,15,16,19,20,23,44,39,23,16];
       sheet.columns=headers.map((_,i)=>({key:`c${i}`,width:widths[i]}));
       sheet.mergeCells(1,1,1,headers.length);
       const title=sheet.getCell('A1');title.value='LABEL PHOTO REGISTER  |  PHOTOS + DETAILS';
@@ -1219,8 +1229,8 @@
           c.alignment={vertical:'middle',wrapText:true,horizontal:col<=3?'center':'left'};
           if(i%2===1)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF3F7FB'}};
           if(col<=3)c.border={top:{style:'hair',color:{argb:'FFD6E3F0'}},bottom:{style:'hair',color:{argb:'FFD6E3F0'}},left:{style:'hair',color:{argb:'FFD6E3F0'}},right:{style:'hair',color:{argb:'FFD6E3F0'}}};
-          if([4,5,8].includes(col))c.numFmt='@'; // keep leading-zero IDs as text
-          if(col===9&&typeof c.value==='number')c.numFmt='0.000';
+          if([4,5,6,7,10].includes(col))c.numFmt='@'; // keep IDs and warehouse/location codes as text
+          if(col===11&&typeof c.value==='number')c.numFmt='0.000';
         });
         const label=wsRow.getCell(4);
         label.font={bold:true,color:{argb:'FF135FAD'},size:11};
@@ -1300,7 +1310,7 @@
       }
       zip.file('records.json',JSON.stringify(manifest,null,2));
       // CSV can't contain inline photos; use relative filenames that match the ZIP photos.
-      const csvHeaders=['Photo 1','Photo 2','Photo 3','Label No.','Lot No.','Description','Spec','Part No.','Net (KG)'];
+      const csvHeaders=['Photo 1','Photo 2','Photo 3','Label No.','Lot No.','Warehouse No.','Storage Location','Description','Spec','Part No.','Net (KG)'];
       const csvRows=records.map((rec,i)=>[
         ...[0,1,2].map(j=>rec.photos[j]?`photos/${String(i+1).padStart(4,'0')}_${fileSegment(rec.fields.labelNo)}/photo_${j+1}.jpg`:''),
         ...sheetRows()[i]
@@ -1353,7 +1363,7 @@
     $('search-records').addEventListener('input',renderList);
     try{db=await dbOpen();await reload();}catch(err){notice(t('errLocalStorage',{error:err.message}));}
     if(location.protocol==='file:')notice(t('warningFile'));
-    if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=2.3').catch(()=>{});
+    if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=2.4.1').catch(()=>{});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
