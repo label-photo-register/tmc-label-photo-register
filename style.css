@@ -40,3 +40,18 @@
 .precision-alt{font-size:12px;color:#546d84;padding:8px;border:1px solid #e1ebf2;border-radius:8px}
 .precision-alt button{margin:5px 0 0;display:block;width:100%;padding:7px;border:0;border-radius:7px;text-align:left;background:#edf4fc;color:#164c7f;overflow-wrap:anywhere}
 @media(max-width:600px){.precision-overlay{padding:5px}.precision-dialog{padding:12px;border-radius:12px;max-height:calc(100dvh - 10px)}.precision-image-wrap{max-height:47dvh}}
+
+/* V2.4.9 OCR raw text viewer: expanded and resizable without changing OCR or saved data. */
+.ocr-details pre#ocr-raw{height:360px;min-height:190px;max-height:72vh;overflow:auto;resize:vertical;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;-webkit-overflow-scrolling:touch;}
+.ocr-details.ocr-raw-expanded pre#ocr-raw{height:auto;min-height:360px;max-height:none;resize:vertical;overflow:visible;}
+.ocr-raw-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;}
+.ocr-tool-button{background:#fff;border:1px solid #b8cee5;border-radius:8px;padding:9px 12px;color:#245d96;font-size:12px;font-weight:700;min-height:38px;}
+.ocr-tool-button:focus-visible{outline:2px solid #136bd7;outline-offset:2px;}
+.ocr-fullscreen-panel{position:fixed;inset:0;z-index:1200;background:#f6f8fc;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);}
+.ocr-fullscreen-panel[hidden]{display:none!important;}
+.ocr-fullscreen-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid #d8e3ef;color:#183450;}
+.ocr-fullscreen-actions{display:flex;gap:7px;flex-wrap:wrap;}
+.ocr-fullscreen-panel pre{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6;color:#253e5a;background:#fff;padding:14px;border-radius:8px;margin:10px 0;user-select:text;-webkit-user-select:text;}
+@media(max-width:440px){.ocr-details pre#ocr-raw{height:420px}.ocr-tool-button{font-size:11px;padding:9px 10px}}
+
+body.ocr-fullscreen-open{overflow:hidden}
