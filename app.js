@@ -1,4 +1,4 @@
-/* Label Photo Register V2.4.21 — local-first photo grouping + field-aware browser OCR */
+/* Label Photo Register V2.4.22 — local-first photo grouping + field-aware browser OCR */
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -15,7 +15,7 @@
   const urlCache = new WeakMap();
   let toastTimer;
 
-  const TRANSLATIONS = {"zh":{"brandSub":"智能标签照片登记 · V2.4.21","localOnly":"仅储存在本机","language":"语言","eyebrow":"仓库 · 标签照片记录","heroMain":"一个标签，一组照片，","heroEm":"自动填写资料。","heroDesc":"拍摄标签照片自动读取 Label / Lot / Part / Net 等字段，再加入 1–2 张物料照片。每个标签固定为独立一组，导出 Excel 时 2–3 张小照片直接放在 Label No. 前面，整组资料都在同一行。","newLabel":"＋ 新增标签","savedLabels":"已保存的标签","groupsUnit":"组资料","searchPlaceholder":"搜索 Label / Lot / Part…","searchAria":"搜索记录","noRecords":"暂无记录。先拍一张标签照片吧。","exportHeading":"批量导出","excelButton":"↓ Excel（照片与资料同一行）","zipButton":"↓ 照片 + 资料 ZIP 备份","importButton":"↑ 导入 ZIP 备份","backupHelp":"支持每组 2–3 张照片。建议定期备份；浏览器资料不会自动同步到其他设备。","captureHeading":"拍摄 / 选择照片","captureDesc":"第 1 张是标签，另外 1–2 张是同一物料的照片。","photoLabel":"标签照片","photoMaterial":"物料照片","photoOptional":"其他角度照片","photoLabelHelp":"必需 · 用于自动识别","photoMaterialHelp":"必需 · 与标签同一组","photoOptionalHelp":"可选 · 最多 3 张","notSelected":"尚未选择","camera":"拍照","upload":"上传","remove":"删除","ocrHeading":"标签识别（OCR）","ocrIntro":"上传标签照片后，系统会定位横线并逐行加强识别品名与规格。","ocrAgain":"↻ 重新识别","ocrRawSummary":"查看识别原文（用于检查不清楚的字段）","ocrNoText":"暂无识别内容","detailsHeading":"标签资料","detailsDesc":"自动填写后仍可手动修正。重量、料号与批号会按原格式保存。","required":"* 必填","fieldDescription":"Description / 品名","fieldSpec":"Spec / 规格","fieldPart":"Part No. / 料号","fieldNet":"Net Weight (KG)","phLabel":"例如 000001","phLot":"例如 50077-2606-02","phDesc":"识别到的完整品名","phSpec":"例如 Mixed","phPart":"例如 1234567890123","phNet":"例如 100.000","formNew":"当前为新记录","clearButton":"清空 / 新增","saveButton":"✓ 保存这一组（2–3 张）","footerPrivacy":"图片自动识别在本机浏览器执行，图片不会上传至服务器。OCR 及 Excel 导出所需程序首次使用时需联网加载。","footerCaution":"识别可能受拍照角度、光线及标签字体影响，请在保存前检查关键字段。","progressProcessing":"处理中…","progressWait":"请勿关闭页面","pageDescription":"标签拍照识别，每个标签绑定 2–3 张照片，导出含照片的 Excel。","photoUnit":"张","photoShortUnit":"张照片","photoAltLabel":"标签","photoAltMaterial":"物料","photoAltOther":"其他角度","photoFallback":"照片 {n}","searchNone":"没有找到符合的标签。","previewAlt":"标签缩略图","unnamedLabel":"未命名标签","photosCount":"{n} 张照片","ocrSaved":"已保存上次识别结果，可重新识别。","ocrUploadInitial":"上传第 1 张照片后自动识别；识别后请核对资料。","formEditing":"编辑已保存的记录","errNoIndexedDB":"此浏览器不支持本机数据库 IndexedDB","errDbUnavailable":"数据库不可用，请在 HTTPS/GitHub Pages 上打开应用","errReadPhoto":"无法读取照片文件","errCompressPhoto":"无法压缩照片","busyPhoto":"正在处理照片，请完成当前操作。","chooseImage":"请选择照片图片文件。","imageTooBig":"图片超过 35MB，请先压缩。","loadingPhoto":"正在读取照片","photoNumberFile":"第 {n} 张：{file}","addedPhoto":"第 {n} 张照片已加入当前标签组","photoFail":"读取照片失败：{error}","needLabelPhoto":"请先拍摄标签照片（第 1 张）。","ocrInitializing":"识别标签中","ocrDownload":"第一次使用需要下载 OCR 语言识别文件；照片只在本机处理。","ocrLibraryMissing":"OCR 程序尚未载入，请确认设备有联网并刷新网页。","ocrRecognizing":"正在识别标签","ocrPercent":"文字识别 {pct}%","ocrReadFields":"读取标签的号码、日期、重量…","ocrDetailTitle":"加强品名与规格识别","ocrDetailDesc":"正在定位标签横线、逐行增强识别 Description 和 Spec…","ocrNone":"未识别到文字","ocrStatusDone":"已识别 {n} 个字段{confidence}。请核对 Lot / Description / Spec / Part / Net。","confidence":" · 文本置信度 {pct}%","ocrMissing":"仍未可靠读取：{fields}。请看标签照片核对并手动填写，不会猜测缺失内容。","ocrFew":"本张标签识别较少：请确保照片清楚、光线充足并正对标签，或在下方手动修改资料。","ocrFinished":"自动识别完成：找到 {n} 项字段，请核对准确性。","ocrFailure":"OCR 识别未完成：{error}。可手动输入标签资料，照片仍能保存。","ocrFailureStatus":"识别失败，可手动填写或重试。","needLabelNo":"请填写 Label No.","needTwoPhotos":"每个标签必须包含：标签照片（1）和物料照片（2）；第 3 张可选。","needTwoNotice":"保存前须至少放入标签照片 + 物料照片，共 2 张；最多 3 张。","confirmDuplicate":"Label {label} 已保存过 {n} 组。确定仍要新增另一组照片吗？","savedState":"已保存 · 可继续修改","savedToast":"Label {label} 已保存（{n} 张照片）。","saveFail":"保存失败：{error}。可尝试减少照片大小、检查浏览器储存空间。","confirmDelete":"确定要删除 Label {label} 的整组记录和所有照片吗？删除后无法撤销。","deletedToast":"已删除这组标签和照片。","noExcelRecords":"没有已保存的标签可导出。","excelMissing":"Excel 程序未加载。请连接互联网后刷新网页重试。","excelTitle":"制作 Excel 文件","excelBuilding":"正在建立照片与标签同一行的表格…","excelPhotoTitle":"正在把小照片插入 Excel","excelPhotoDetail":"Label {label} · 第 {i}/{total} 组","excelWrapping":"正在生成 Excel 文件","excelWrappingDesc":"正在封装单张工作表及所有嵌入照片…","excelDone":"Excel 导出完成：{n} 组，照片与资料全部在同一张工作表。","excelFail":"Excel 导出失败：{error}","noBackupRecords":"没有已保存的标签可备份。","zipMissing":"ZIP 程序未加载。请连接互联网后刷新重试。","zipTitle":"制作照片备份","zipDescription":"包含应用保存的高清照片及完整记录","zipProgress":"整理 Label {label} ({i}/{total})","zipCompress":"正在压缩照片","zipPercent":"已完成 {pct}%","zipDone":"ZIP 备份完成，包含所有照片和资料。","zipFail":"ZIP 导出失败：{error}","importTitle":"读取备份","importChecking":"正在检查 ZIP 内容","errNoManifest":"ZIP 内没有 records.json，这不是 TMC 应用备份。","errBadBackup":"备份格式不正确","importConfirm":"备份包含 {n} 组标签。导入后同编号 ID 的记录会更新，其他记录保留。是否继续？","errInvalidPhotoPath":"备份照片路径不正确","errMissingPhoto":"备份照片缺失：{path}","importRestoring":"恢复标签记录","importDone":"备份导入完成：{n} 组标签。","importFail":"导入备份失败：{error}","deleteButton":"删除本组","ocrAfterRemove":"上传标签照片后自动识别。","errLocalStorage":"无法使用本机储存：{error}。请使用最新版 Chrome / Edge 并允许网站储存资料。","warningFile":"当前使用 file:// 方式打开；建议将整个文件夹部署到 GitHub Pages（HTTPS），以便 OCR、保存及 PWA 更稳定。","languageChanged":"语言已切换。"},"en":{"brandSub":"Smart Label Photo Register · V2.4.21","localOnly":"Saved on this device only","language":"Language","eyebrow":"WAREHOUSE · LABEL PHOTO RECORD","heroMain":"One label, one photo group,","heroEm":"details filled automatically.","heroDesc":"Photograph the label to read Label / Lot / Part / Net automatically, then add 1–2 photos of the same material. Each label is saved as its own group. In Excel, 2–3 small photos appear before Label No., all on one row.","newLabel":"＋ New label","savedLabels":"Saved labels","groupsUnit":"groups","searchPlaceholder":"Search Label / Lot / Part…","searchAria":"Search records","noRecords":"No records yet. Start by photographing a label.","exportHeading":"Export & backup","excelButton":"↓ Excel (photos and details in one row)","zipButton":"↓ ZIP backup (photos + data)","importButton":"↑ Import ZIP backup","backupHelp":"2–3 photos per group. Back up regularly; browser data is not automatically synced to other devices.","captureHeading":"Take / choose photos","captureDesc":"Photo 1 is the label; photos 2–3 show the same material.","photoLabel":"Label photo","photoMaterial":"Material photo","photoOptional":"Another angle","photoLabelHelp":"Required · for automatic OCR","photoMaterialHelp":"Required · same label group","photoOptionalHelp":"Optional · maximum 3 photos","notSelected":"Not selected","camera":"Camera","upload":"Upload","remove":"Remove","ocrHeading":"Label recognition (OCR)","ocrIntro":"Photo 1 is recognized automatically. Description and Spec use line-by-line scanning between printed rules.","ocrAgain":"↻ Recognize again","ocrRawSummary":"Show raw OCR text (to review unclear fields)","ocrNoText":"No OCR text yet","detailsHeading":"Label details","detailsDesc":"Automatically filled details can still be edited. Weight, part number and lot number keep their original formatting.","required":"* Required","fieldDescription":"Description","fieldSpec":"Spec","fieldPart":"Part No.","fieldNet":"Net Weight (KG)","phLabel":"e.g. 000001","phLot":"e.g. 50077-2606-02","phDesc":"Full description from OCR","phSpec":"e.g. Mixed","phPart":"e.g. 1234567890123","phNet":"e.g. 100.000","formNew":"New record","clearButton":"Clear / new","saveButton":"✓ Save group (2–3 photos)","footerPrivacy":"Image recognition runs in your browser. Photos are not uploaded to our server. An internet connection is required to load OCR and Excel libraries for first use.","footerCaution":"OCR accuracy depends on camera angle, lighting and label print. Check important fields before saving.","progressProcessing":"Processing…","progressWait":"Do not close this page","pageDescription":"Recognize labels, save 2–3 photos per label, and export them together to Excel.","photoUnit":"photos","photoShortUnit":"photos","photoAltLabel":"Label","photoAltMaterial":"Material","photoAltOther":"Another angle","photoFallback":"Photo {n}","searchNone":"No matching labels found.","previewAlt":"Label thumbnail","unnamedLabel":"Unnamed label","photosCount":"{n} photos","ocrSaved":"Previous OCR result is saved; you can recognize again.","ocrUploadInitial":"Upload Photo 1 to start OCR; check the details afterward.","formEditing":"Editing saved record","errNoIndexedDB":"This browser does not support IndexedDB local storage","errDbUnavailable":"Database unavailable. Open the app on HTTPS/GitHub Pages","errReadPhoto":"Cannot read image file","errCompressPhoto":"Cannot compress image","busyPhoto":"A photo is being processed. Finish the current task first.","chooseImage":"Please select an image file.","imageTooBig":"Image exceeds 35 MB. Compress it first.","loadingPhoto":"Reading photo","photoNumberFile":"Photo {n}: {file}","addedPhoto":"Photo {n} added to the current label group","photoFail":"Could not read photo: {error}","needLabelPhoto":"Photograph the label first (Photo 1).","ocrInitializing":"Recognizing label","ocrDownload":"OCR language files download on first use. Photos are processed locally.","ocrLibraryMissing":"OCR library not loaded. Check internet access and refresh.","ocrRecognizing":"Recognizing label","ocrPercent":"Text recognition {pct}%","ocrReadFields":"Reading label number, date and weight…","ocrDetailTitle":"Improving Description & Spec","ocrDetailDesc":"Detecting printed rules and enhancing Description / Spec line by line…","ocrNone":"No text recognized","ocrStatusDone":"{n} fields recognized{confidence}. Check Lot / Description / Spec / Part / Net.","confidence":" · text confidence {pct}%","ocrMissing":"Could not reliably read: {fields}. Check the photo and enter these fields manually; missing values will not be guessed.","ocrFew":"Only a few fields were recognized. Use a clear, well-lit, straight-on photo or edit the details manually.","ocrFinished":"OCR complete: {n} fields found. Please verify their accuracy.","ocrFailure":"OCR could not finish: {error}. You can enter details manually and still save the photos.","ocrFailureStatus":"OCR failed. Enter details manually or retry.","needLabelNo":"Please enter Label No.","needTwoPhotos":"Each label requires a label photo (1) and a material photo (2); Photo 3 is optional.","needTwoNotice":"Add both a label photo and a material photo before saving (2–3 photos total).","confirmDuplicate":"Label {label} already has {n} saved group(s). Create another group anyway?","savedState":"Saved · you may edit again","savedToast":"Label {label} saved ({n} photos).","saveFail":"Save failed: {error}. Try smaller photos or check browser storage.","confirmDelete":"Delete Label {label} and all its photos? This cannot be undone.","deletedToast":"Label group and photos deleted.","noExcelRecords":"No saved labels to export.","excelMissing":"Excel library not loaded. Connect to the internet and refresh.","excelTitle":"Creating Excel file","excelBuilding":"Preparing photos and details in the same row…","excelPhotoTitle":"Inserting small photos into Excel","excelPhotoDetail":"Label {label} · group {i}/{total}","excelWrapping":"Generating Excel file","excelWrappingDesc":"Finishing the single worksheet and embedded photos…","excelDone":"Excel exported: {n} groups, photos and details on one worksheet.","excelFail":"Excel export failed: {error}","noBackupRecords":"No saved labels to back up.","zipMissing":"ZIP library not loaded. Connect to the internet and refresh.","zipTitle":"Creating photo backup","zipDescription":"Including full-resolution saved photos and complete records","zipProgress":"Preparing Label {label} ({i}/{total})","zipCompress":"Compressing photos","zipPercent":"Completed {pct}%","zipDone":"ZIP backup complete with all photos and data.","zipFail":"ZIP export failed: {error}","importTitle":"Reading backup","importChecking":"Checking ZIP contents","errNoManifest":"No records.json in ZIP. This is not an app backup.","errBadBackup":"Invalid backup format","importConfirm":"This backup contains {n} label groups. Records with the same ID will be updated; all others remain. Continue?","errInvalidPhotoPath":"Invalid backup photo path","errMissingPhoto":"Backup photo missing: {path}","importRestoring":"Restoring label records","importDone":"Backup imported: {n} label groups.","importFail":"Backup import failed: {error}","deleteButton":"Delete group","ocrAfterRemove":"Upload a label photo for automatic recognition.","errLocalStorage":"Local storage unavailable: {error}. Use the latest Chrome / Edge and allow site storage.","warningFile":"You opened a file:// URL. Deploy the folder on GitHub Pages (HTTPS) for more reliable OCR, storage and PWA.","languageChanged":"Language changed."},"ms":{"brandSub":"Pendaftaran Foto Label Pintar · V2.4.21","localOnly":"Disimpan pada peranti ini sahaja","language":"Bahasa","eyebrow":"GUDANG · REKOD FOTO LABEL","heroMain":"Satu label, satu kumpulan foto,","heroEm":"maklumat diisi secara automatik.","heroDesc":"Ambil gambar label untuk membaca Label / Lot / Part / Net secara automatik, kemudian tambah 1–2 foto bahan yang sama. Setiap label disimpan dalam kumpulan berasingan. Dalam Excel, 2–3 foto kecil diletakkan sebelum Label No., semuanya dalam satu baris.","newLabel":"＋ Label baharu","savedLabels":"Label yang disimpan","groupsUnit":"kumpulan","searchPlaceholder":"Cari Label / Lot / Part…","searchAria":"Cari rekod","noRecords":"Belum ada rekod. Mulakan dengan mengambil foto label.","exportHeading":"Eksport & sandaran","excelButton":"↓ Excel (foto dan maklumat sebaris)","zipButton":"↓ Sandaran ZIP (foto + data)","importButton":"↑ Import sandaran ZIP","backupHelp":"2–3 foto setiap kumpulan. Buat sandaran secara berkala; data pelayar tidak disegerakkan ke peranti lain secara automatik.","captureHeading":"Ambil / pilih foto","captureDesc":"Foto pertama ialah label; 1–2 foto lagi menunjukkan bahan yang sama.","photoLabel":"Foto label","photoMaterial":"Foto bahan","photoOptional":"Sudut lain","photoLabelHelp":"Wajib · untuk pengecaman automatik","photoMaterialHelp":"Wajib · kumpulan label yang sama","photoOptionalHelp":"Pilihan · maksimum 3 foto","notSelected":"Belum dipilih","camera":"Kamera","upload":"Muat naik","remove":"Buang","ocrHeading":"Pengecaman label (OCR)","ocrIntro":"Foto pertama dikenal pasti secara automatik. Description dan Spec dibaca mengikut bahagian masing-masing pada label.","ocrAgain":"↻ Kenal pasti semula","ocrRawSummary":"Lihat teks OCR asal (untuk semak medan tidak jelas)","ocrNoText":"Belum ada teks OCR","detailsHeading":"Maklumat label","detailsDesc":"Maklumat yang diisi secara automatik masih boleh diedit. Berat, nombor bahagian dan nombor lot dikekalkan dalam format asal.","required":"* Wajib","fieldDescription":"Keterangan","fieldSpec":"Spesifikasi","fieldPart":"No. Bahagian","fieldNet":"Berat Bersih (KG)","phLabel":"cth. 000001","phLot":"cth. 50077-2606-02","phDesc":"Keterangan penuh daripada OCR","phSpec":"cth. Mixed","phPart":"cth. 1234567890123","phNet":"cth. 100.000","formNew":"Rekod baharu","clearButton":"Kosongkan / baharu","saveButton":"✓ Simpan kumpulan (2–3 foto)","footerPrivacy":"Pengecaman imej dijalankan dalam pelayar pada peranti anda. Foto tidak dimuat naik ke pelayan kami. Sambungan internet diperlukan untuk memuatkan modul OCR dan Excel pada penggunaan pertama.","footerCaution":"Ketepatan OCR bergantung pada sudut kamera, pencahayaan dan cetakan label. Semak medan penting sebelum menyimpan.","progressProcessing":"Sedang diproses…","progressWait":"Jangan tutup halaman ini","pageDescription":"Kenal pasti label, simpan 2–3 foto bagi setiap label dan eksport bersama ke Excel.","photoUnit":"foto","photoShortUnit":"foto","photoAltLabel":"Label","photoAltMaterial":"Bahan","photoAltOther":"Sudut lain","photoFallback":"Foto {n}","searchNone":"Tiada label yang sepadan.","previewAlt":"Lakaran kecil label","unnamedLabel":"Label tanpa nama","photosCount":"{n} foto","ocrSaved":"Hasil OCR terdahulu disimpan; anda boleh mengenal pasti semula.","ocrUploadInitial":"Muat naik Foto 1 untuk memulakan OCR; semak maklumat selepas itu.","formEditing":"Mengedit rekod yang disimpan","errNoIndexedDB":"Pelayar ini tidak menyokong storan setempat IndexedDB","errDbUnavailable":"Pangkalan data tidak tersedia. Buka aplikasi melalui HTTPS/GitHub Pages","errReadPhoto":"Tidak dapat membaca fail imej","errCompressPhoto":"Tidak dapat memampatkan imej","busyPhoto":"Foto sedang diproses. Selesaikan operasi semasa dahulu.","chooseImage":"Sila pilih fail imej.","imageTooBig":"Imej melebihi 35 MB. Mampatkan dahulu.","loadingPhoto":"Membaca foto","photoNumberFile":"Foto {n}: {file}","addedPhoto":"Foto {n} ditambah ke kumpulan label semasa","photoFail":"Gagal membaca foto: {error}","needLabelPhoto":"Ambil foto label terlebih dahulu (Foto 1).","ocrInitializing":"Mengenal pasti label","ocrDownload":"Fail bahasa OCR dimuat turun semasa penggunaan pertama. Foto diproses pada peranti.","ocrLibraryMissing":"Modul OCR belum dimuatkan. Semak internet dan muat semula.","ocrRecognizing":"Mengenal pasti label","ocrPercent":"Pengecaman teks {pct}%","ocrReadFields":"Membaca nombor label, tarikh dan berat…","ocrDetailTitle":"Memperbaik Keterangan & Spesifikasi","ocrDetailDesc":"Membaca Keterangan dan Spesifikasi daripada baris cetakan berasingan…","ocrNone":"Tiada teks dikenal pasti","ocrStatusDone":"{n} medan dikenal pasti{confidence}. Semak Lot / Description / Spec / Part / Net.","confidence":" · keyakinan teks {pct}%","ocrMissing":"Tidak dapat membaca dengan yakin: {fields}. Semak foto dan isi secara manual; nilai yang tiada tidak akan diteka.","ocrFew":"Hanya beberapa medan dikenal pasti. Gunakan foto yang jelas, terang dan lurus atau edit secara manual.","ocrFinished":"OCR selesai: {n} medan ditemui. Sila semak ketepatannya.","ocrFailure":"OCR tidak berjaya: {error}. Anda masih boleh mengisi maklumat secara manual dan menyimpan foto.","ocrFailureStatus":"OCR gagal. Isi secara manual atau cuba lagi.","needLabelNo":"Sila masukkan Label No.","needTwoPhotos":"Setiap label memerlukan foto label (1) dan foto bahan (2); Foto 3 adalah pilihan.","needTwoNotice":"Tambah foto label dan foto bahan sebelum menyimpan (jumlah 2–3 foto).","confirmDuplicate":"Label {label} sudah mempunyai {n} kumpulan tersimpan. Tetap cipta kumpulan baharu?","savedState":"Disimpan · boleh diedit lagi","savedToast":"Label {label} disimpan ({n} foto).","saveFail":"Gagal menyimpan: {error}. Cuba foto lebih kecil atau semak ruang storan pelayar.","confirmDelete":"Padam Label {label} bersama semua fotonya? Tindakan ini tidak boleh dibatalkan.","deletedToast":"Kumpulan label dan foto telah dipadam.","noExcelRecords":"Tiada label tersimpan untuk dieksport.","excelMissing":"Modul Excel belum dimuatkan. Sambung ke internet dan muat semula.","excelTitle":"Menjana fail Excel","excelBuilding":"Menyusun foto dan maklumat dalam baris yang sama…","excelPhotoTitle":"Memasukkan foto kecil ke dalam Excel","excelPhotoDetail":"Label {label} · kumpulan {i}/{total}","excelWrapping":"Menjana fail Excel","excelWrappingDesc":"Menyiapkan satu lembaran kerja dan foto terbenam…","excelDone":"Excel berjaya dieksport: {n} kumpulan, foto dan maklumat dalam satu lembaran kerja.","excelFail":"Eksport Excel gagal: {error}","noBackupRecords":"Tiada label tersimpan untuk disandarkan.","zipMissing":"Modul ZIP belum dimuatkan. Sambung ke internet dan muat semula.","zipTitle":"Menyediakan sandaran foto","zipDescription":"Merangkumi foto resolusi tinggi dan rekod lengkap yang disimpan","zipProgress":"Menyediakan Label {label} ({i}/{total})","zipCompress":"Memampatkan foto","zipPercent":"Selesai {pct}%","zipDone":"Sandaran ZIP selesai dengan semua foto dan maklumat.","zipFail":"Eksport ZIP gagal: {error}","importTitle":"Membaca sandaran","importChecking":"Menyemak kandungan ZIP","errNoManifest":"Tiada records.json dalam ZIP. Ini bukan sandaran aplikasi.","errBadBackup":"Format sandaran tidak sah","importConfirm":"Sandaran ini mengandungi {n} kumpulan label. Rekod dengan ID sama akan dikemas kini; rekod lain dikekalkan. Teruskan?","errInvalidPhotoPath":"Laluan foto sandaran tidak sah","errMissingPhoto":"Foto sandaran tiada: {path}","importRestoring":"Memulihkan rekod label","importDone":"Sandaran diimport: {n} kumpulan label.","importFail":"Import sandaran gagal: {error}","deleteButton":"Padam kumpulan","ocrAfterRemove":"Muat naik foto label untuk pengecaman automatik.","errLocalStorage":"Storan setempat tidak tersedia: {error}. Gunakan Chrome / Edge terkini dan benarkan storan laman.","warningFile":"Anda membuka URL file://. Terbitkan folder melalui GitHub Pages (HTTPS) untuk OCR, storan dan PWA yang lebih stabil.","languageChanged":"Bahasa telah ditukar."}};
+  const TRANSLATIONS = {"zh":{"brandSub":"智能标签照片登记 · V2.4.22","localOnly":"仅储存在本机","language":"语言","eyebrow":"仓库 · 标签照片记录","heroMain":"一个标签，一组照片，","heroEm":"自动填写资料。","heroDesc":"拍摄标签照片自动读取 Label / Lot / Part / Net 等字段，再加入 1–2 张物料照片。每个标签固定为独立一组，导出 Excel 时 2–3 张小照片直接放在 Label No. 前面，整组资料都在同一行。","newLabel":"＋ 新增标签","savedLabels":"已保存的标签","groupsUnit":"组资料","searchPlaceholder":"搜索 Label / Lot / Part…","searchAria":"搜索记录","noRecords":"暂无记录。先拍一张标签照片吧。","exportHeading":"批量导出","excelButton":"↓ Excel（照片与资料同一行）","zipButton":"↓ 照片 + 资料 ZIP 备份","importButton":"↑ 导入 ZIP 备份","backupHelp":"支持每组 2–3 张照片。建议定期备份；浏览器资料不会自动同步到其他设备。","captureHeading":"拍摄 / 选择照片","captureDesc":"第 1 张是标签，另外 1–2 张是同一物料的照片。","photoLabel":"标签照片","photoMaterial":"物料照片","photoOptional":"其他角度照片","photoLabelHelp":"必需 · 用于自动识别","photoMaterialHelp":"必需 · 与标签同一组","photoOptionalHelp":"可选 · 最多 3 张","notSelected":"尚未选择","camera":"拍照","upload":"上传","remove":"删除","ocrHeading":"标签识别（OCR）","ocrIntro":"上传标签照片后，系统会定位横线并逐行加强识别品名与规格。","ocrAgain":"↻ 重新识别","ocrRawSummary":"查看识别原文（用于检查不清楚的字段）","ocrNoText":"暂无识别内容","detailsHeading":"标签资料","detailsDesc":"自动填写后仍可手动修正。重量、料号与批号会按原格式保存。","required":"* 必填","fieldDescription":"Description / 品名","fieldSpec":"Spec / 规格","fieldPart":"Part No. / 料号","fieldNet":"Net Weight (KG)","phLabel":"例如 000001","phLot":"例如 50077-2606-02","phDesc":"识别到的完整品名","phSpec":"例如 Mixed","phPart":"例如 1234567890123","phNet":"例如 100.000","formNew":"当前为新记录","clearButton":"清空 / 新增","saveButton":"✓ 保存这一组（2–3 张）","footerPrivacy":"图片自动识别在本机浏览器执行，图片不会上传至服务器。OCR 及 Excel 导出所需程序首次使用时需联网加载。","footerCaution":"识别可能受拍照角度、光线及标签字体影响，请在保存前检查关键字段。","progressProcessing":"处理中…","progressWait":"请勿关闭页面","pageDescription":"标签拍照识别，每个标签绑定 2–3 张照片，导出含照片的 Excel。","photoUnit":"张","photoShortUnit":"张照片","photoAltLabel":"标签","photoAltMaterial":"物料","photoAltOther":"其他角度","photoFallback":"照片 {n}","searchNone":"没有找到符合的标签。","previewAlt":"标签缩略图","unnamedLabel":"未命名标签","photosCount":"{n} 张照片","ocrSaved":"已保存上次识别结果，可重新识别。","ocrUploadInitial":"上传第 1 张照片后自动识别；识别后请核对资料。","formEditing":"编辑已保存的记录","errNoIndexedDB":"此浏览器不支持本机数据库 IndexedDB","errDbUnavailable":"数据库不可用，请在 HTTPS/GitHub Pages 上打开应用","errReadPhoto":"无法读取照片文件","errCompressPhoto":"无法压缩照片","busyPhoto":"正在处理照片，请完成当前操作。","chooseImage":"请选择照片图片文件。","imageTooBig":"图片超过 35MB，请先压缩。","loadingPhoto":"正在读取照片","photoNumberFile":"第 {n} 张：{file}","addedPhoto":"第 {n} 张照片已加入当前标签组","photoFail":"读取照片失败：{error}","needLabelPhoto":"请先拍摄标签照片（第 1 张）。","ocrInitializing":"识别标签中","ocrDownload":"第一次使用需要下载 OCR 语言识别文件；照片只在本机处理。","ocrLibraryMissing":"OCR 程序尚未载入，请确认设备有联网并刷新网页。","ocrRecognizing":"正在识别标签","ocrPercent":"文字识别 {pct}%","ocrReadFields":"读取标签的号码、日期、重量…","ocrDetailTitle":"加强品名与规格识别","ocrDetailDesc":"正在定位标签横线、逐行增强识别 Description 和 Spec…","ocrNone":"未识别到文字","ocrStatusDone":"已识别 {n} 个字段{confidence}。请核对 Lot / Description / Spec / Part / Net。","confidence":" · 文本置信度 {pct}%","ocrMissing":"仍未可靠读取：{fields}。请看标签照片核对并手动填写，不会猜测缺失内容。","ocrFew":"本张标签识别较少：请确保照片清楚、光线充足并正对标签，或在下方手动修改资料。","ocrFinished":"自动识别完成：找到 {n} 项字段，请核对准确性。","ocrFailure":"OCR 识别未完成：{error}。可手动输入标签资料，照片仍能保存。","ocrFailureStatus":"识别失败，可手动填写或重试。","needLabelNo":"请填写 Label No.","needTwoPhotos":"每个标签必须包含：标签照片（1）和物料照片（2）；第 3 张可选。","needTwoNotice":"保存前须至少放入标签照片 + 物料照片，共 2 张；最多 3 张。","confirmDuplicate":"Label {label} 已保存过 {n} 组。确定仍要新增另一组照片吗？","savedState":"已保存 · 可继续修改","savedToast":"Label {label} 已保存（{n} 张照片）。","saveFail":"保存失败：{error}。可尝试减少照片大小、检查浏览器储存空间。","confirmDelete":"确定要删除 Label {label} 的整组记录和所有照片吗？删除后无法撤销。","deletedToast":"已删除这组标签和照片。","noExcelRecords":"没有已保存的标签可导出。","excelMissing":"Excel 程序未加载。请连接互联网后刷新网页重试。","excelTitle":"制作 Excel 文件","excelBuilding":"正在建立照片与标签同一行的表格…","excelPhotoTitle":"正在把小照片插入 Excel","excelPhotoDetail":"Label {label} · 第 {i}/{total} 组","excelWrapping":"正在生成 Excel 文件","excelWrappingDesc":"正在封装单张工作表及所有嵌入照片…","excelDone":"Excel 导出完成：{n} 组，照片与资料全部在同一张工作表。","excelFail":"Excel 导出失败：{error}","noBackupRecords":"没有已保存的标签可备份。","zipMissing":"ZIP 程序未加载。请连接互联网后刷新重试。","zipTitle":"制作照片备份","zipDescription":"包含应用保存的高清照片及完整记录","zipProgress":"整理 Label {label} ({i}/{total})","zipCompress":"正在压缩照片","zipPercent":"已完成 {pct}%","zipDone":"ZIP 备份完成，包含所有照片和资料。","zipFail":"ZIP 导出失败：{error}","importTitle":"读取备份","importChecking":"正在检查 ZIP 内容","errNoManifest":"ZIP 内没有 records.json，这不是 TMC 应用备份。","errBadBackup":"备份格式不正确","importConfirm":"备份包含 {n} 组标签。导入后同编号 ID 的记录会更新，其他记录保留。是否继续？","errInvalidPhotoPath":"备份照片路径不正确","errMissingPhoto":"备份照片缺失：{path}","importRestoring":"恢复标签记录","importDone":"备份导入完成：{n} 组标签。","importFail":"导入备份失败：{error}","deleteButton":"删除本组","ocrAfterRemove":"上传标签照片后自动识别。","errLocalStorage":"无法使用本机储存：{error}。请使用最新版 Chrome / Edge 并允许网站储存资料。","warningFile":"当前使用 file:// 方式打开；建议将整个文件夹部署到 GitHub Pages（HTTPS），以便 OCR、保存及 PWA 更稳定。","languageChanged":"语言已切换。"},"en":{"brandSub":"Smart Label Photo Register · V2.4.22","localOnly":"Saved on this device only","language":"Language","eyebrow":"WAREHOUSE · LABEL PHOTO RECORD","heroMain":"One label, one photo group,","heroEm":"details filled automatically.","heroDesc":"Photograph the label to read Label / Lot / Part / Net automatically, then add 1–2 photos of the same material. Each label is saved as its own group. In Excel, 2–3 small photos appear before Label No., all on one row.","newLabel":"＋ New label","savedLabels":"Saved labels","groupsUnit":"groups","searchPlaceholder":"Search Label / Lot / Part…","searchAria":"Search records","noRecords":"No records yet. Start by photographing a label.","exportHeading":"Export & backup","excelButton":"↓ Excel (photos and details in one row)","zipButton":"↓ ZIP backup (photos + data)","importButton":"↑ Import ZIP backup","backupHelp":"2–3 photos per group. Back up regularly; browser data is not automatically synced to other devices.","captureHeading":"Take / choose photos","captureDesc":"Photo 1 is the label; photos 2–3 show the same material.","photoLabel":"Label photo","photoMaterial":"Material photo","photoOptional":"Another angle","photoLabelHelp":"Required · for automatic OCR","photoMaterialHelp":"Required · same label group","photoOptionalHelp":"Optional · maximum 3 photos","notSelected":"Not selected","camera":"Camera","upload":"Upload","remove":"Remove","ocrHeading":"Label recognition (OCR)","ocrIntro":"Photo 1 is recognized automatically. Description and Spec use line-by-line scanning between printed rules.","ocrAgain":"↻ Recognize again","ocrRawSummary":"Show raw OCR text (to review unclear fields)","ocrNoText":"No OCR text yet","detailsHeading":"Label details","detailsDesc":"Automatically filled details can still be edited. Weight, part number and lot number keep their original formatting.","required":"* Required","fieldDescription":"Description","fieldSpec":"Spec","fieldPart":"Part No.","fieldNet":"Net Weight (KG)","phLabel":"e.g. 000001","phLot":"e.g. 50077-2606-02","phDesc":"Full description from OCR","phSpec":"e.g. Mixed","phPart":"e.g. 1234567890123","phNet":"e.g. 100.000","formNew":"New record","clearButton":"Clear / new","saveButton":"✓ Save group (2–3 photos)","footerPrivacy":"Image recognition runs in your browser. Photos are not uploaded to our server. An internet connection is required to load OCR and Excel libraries for first use.","footerCaution":"OCR accuracy depends on camera angle, lighting and label print. Check important fields before saving.","progressProcessing":"Processing…","progressWait":"Do not close this page","pageDescription":"Recognize labels, save 2–3 photos per label, and export them together to Excel.","photoUnit":"photos","photoShortUnit":"photos","photoAltLabel":"Label","photoAltMaterial":"Material","photoAltOther":"Another angle","photoFallback":"Photo {n}","searchNone":"No matching labels found.","previewAlt":"Label thumbnail","unnamedLabel":"Unnamed label","photosCount":"{n} photos","ocrSaved":"Previous OCR result is saved; you can recognize again.","ocrUploadInitial":"Upload Photo 1 to start OCR; check the details afterward.","formEditing":"Editing saved record","errNoIndexedDB":"This browser does not support IndexedDB local storage","errDbUnavailable":"Database unavailable. Open the app on HTTPS/GitHub Pages","errReadPhoto":"Cannot read image file","errCompressPhoto":"Cannot compress image","busyPhoto":"A photo is being processed. Finish the current task first.","chooseImage":"Please select an image file.","imageTooBig":"Image exceeds 35 MB. Compress it first.","loadingPhoto":"Reading photo","photoNumberFile":"Photo {n}: {file}","addedPhoto":"Photo {n} added to the current label group","photoFail":"Could not read photo: {error}","needLabelPhoto":"Photograph the label first (Photo 1).","ocrInitializing":"Recognizing label","ocrDownload":"OCR language files download on first use. Photos are processed locally.","ocrLibraryMissing":"OCR library not loaded. Check internet access and refresh.","ocrRecognizing":"Recognizing label","ocrPercent":"Text recognition {pct}%","ocrReadFields":"Reading label number, date and weight…","ocrDetailTitle":"Improving Description & Spec","ocrDetailDesc":"Detecting printed rules and enhancing Description / Spec line by line…","ocrNone":"No text recognized","ocrStatusDone":"{n} fields recognized{confidence}. Check Lot / Description / Spec / Part / Net.","confidence":" · text confidence {pct}%","ocrMissing":"Could not reliably read: {fields}. Check the photo and enter these fields manually; missing values will not be guessed.","ocrFew":"Only a few fields were recognized. Use a clear, well-lit, straight-on photo or edit the details manually.","ocrFinished":"OCR complete: {n} fields found. Please verify their accuracy.","ocrFailure":"OCR could not finish: {error}. You can enter details manually and still save the photos.","ocrFailureStatus":"OCR failed. Enter details manually or retry.","needLabelNo":"Please enter Label No.","needTwoPhotos":"Each label requires a label photo (1) and a material photo (2); Photo 3 is optional.","needTwoNotice":"Add both a label photo and a material photo before saving (2–3 photos total).","confirmDuplicate":"Label {label} already has {n} saved group(s). Create another group anyway?","savedState":"Saved · you may edit again","savedToast":"Label {label} saved ({n} photos).","saveFail":"Save failed: {error}. Try smaller photos or check browser storage.","confirmDelete":"Delete Label {label} and all its photos? This cannot be undone.","deletedToast":"Label group and photos deleted.","noExcelRecords":"No saved labels to export.","excelMissing":"Excel library not loaded. Connect to the internet and refresh.","excelTitle":"Creating Excel file","excelBuilding":"Preparing photos and details in the same row…","excelPhotoTitle":"Inserting small photos into Excel","excelPhotoDetail":"Label {label} · group {i}/{total}","excelWrapping":"Generating Excel file","excelWrappingDesc":"Finishing the single worksheet and embedded photos…","excelDone":"Excel exported: {n} groups, photos and details on one worksheet.","excelFail":"Excel export failed: {error}","noBackupRecords":"No saved labels to back up.","zipMissing":"ZIP library not loaded. Connect to the internet and refresh.","zipTitle":"Creating photo backup","zipDescription":"Including full-resolution saved photos and complete records","zipProgress":"Preparing Label {label} ({i}/{total})","zipCompress":"Compressing photos","zipPercent":"Completed {pct}%","zipDone":"ZIP backup complete with all photos and data.","zipFail":"ZIP export failed: {error}","importTitle":"Reading backup","importChecking":"Checking ZIP contents","errNoManifest":"No records.json in ZIP. This is not an app backup.","errBadBackup":"Invalid backup format","importConfirm":"This backup contains {n} label groups. Records with the same ID will be updated; all others remain. Continue?","errInvalidPhotoPath":"Invalid backup photo path","errMissingPhoto":"Backup photo missing: {path}","importRestoring":"Restoring label records","importDone":"Backup imported: {n} label groups.","importFail":"Backup import failed: {error}","deleteButton":"Delete group","ocrAfterRemove":"Upload a label photo for automatic recognition.","errLocalStorage":"Local storage unavailable: {error}. Use the latest Chrome / Edge and allow site storage.","warningFile":"You opened a file:// URL. Deploy the folder on GitHub Pages (HTTPS) for more reliable OCR, storage and PWA.","languageChanged":"Language changed."},"ms":{"brandSub":"Pendaftaran Foto Label Pintar · V2.4.22","localOnly":"Disimpan pada peranti ini sahaja","language":"Bahasa","eyebrow":"GUDANG · REKOD FOTO LABEL","heroMain":"Satu label, satu kumpulan foto,","heroEm":"maklumat diisi secara automatik.","heroDesc":"Ambil gambar label untuk membaca Label / Lot / Part / Net secara automatik, kemudian tambah 1–2 foto bahan yang sama. Setiap label disimpan dalam kumpulan berasingan. Dalam Excel, 2–3 foto kecil diletakkan sebelum Label No., semuanya dalam satu baris.","newLabel":"＋ Label baharu","savedLabels":"Label yang disimpan","groupsUnit":"kumpulan","searchPlaceholder":"Cari Label / Lot / Part…","searchAria":"Cari rekod","noRecords":"Belum ada rekod. Mulakan dengan mengambil foto label.","exportHeading":"Eksport & sandaran","excelButton":"↓ Excel (foto dan maklumat sebaris)","zipButton":"↓ Sandaran ZIP (foto + data)","importButton":"↑ Import sandaran ZIP","backupHelp":"2–3 foto setiap kumpulan. Buat sandaran secara berkala; data pelayar tidak disegerakkan ke peranti lain secara automatik.","captureHeading":"Ambil / pilih foto","captureDesc":"Foto pertama ialah label; 1–2 foto lagi menunjukkan bahan yang sama.","photoLabel":"Foto label","photoMaterial":"Foto bahan","photoOptional":"Sudut lain","photoLabelHelp":"Wajib · untuk pengecaman automatik","photoMaterialHelp":"Wajib · kumpulan label yang sama","photoOptionalHelp":"Pilihan · maksimum 3 foto","notSelected":"Belum dipilih","camera":"Kamera","upload":"Muat naik","remove":"Buang","ocrHeading":"Pengecaman label (OCR)","ocrIntro":"Foto pertama dikenal pasti secara automatik. Description dan Spec dibaca mengikut bahagian masing-masing pada label.","ocrAgain":"↻ Kenal pasti semula","ocrRawSummary":"Lihat teks OCR asal (untuk semak medan tidak jelas)","ocrNoText":"Belum ada teks OCR","detailsHeading":"Maklumat label","detailsDesc":"Maklumat yang diisi secara automatik masih boleh diedit. Berat, nombor bahagian dan nombor lot dikekalkan dalam format asal.","required":"* Wajib","fieldDescription":"Keterangan","fieldSpec":"Spesifikasi","fieldPart":"No. Bahagian","fieldNet":"Berat Bersih (KG)","phLabel":"cth. 000001","phLot":"cth. 50077-2606-02","phDesc":"Keterangan penuh daripada OCR","phSpec":"cth. Mixed","phPart":"cth. 1234567890123","phNet":"cth. 100.000","formNew":"Rekod baharu","clearButton":"Kosongkan / baharu","saveButton":"✓ Simpan kumpulan (2–3 foto)","footerPrivacy":"Pengecaman imej dijalankan dalam pelayar pada peranti anda. Foto tidak dimuat naik ke pelayan kami. Sambungan internet diperlukan untuk memuatkan modul OCR dan Excel pada penggunaan pertama.","footerCaution":"Ketepatan OCR bergantung pada sudut kamera, pencahayaan dan cetakan label. Semak medan penting sebelum menyimpan.","progressProcessing":"Sedang diproses…","progressWait":"Jangan tutup halaman ini","pageDescription":"Kenal pasti label, simpan 2–3 foto bagi setiap label dan eksport bersama ke Excel.","photoUnit":"foto","photoShortUnit":"foto","photoAltLabel":"Label","photoAltMaterial":"Bahan","photoAltOther":"Sudut lain","photoFallback":"Foto {n}","searchNone":"Tiada label yang sepadan.","previewAlt":"Lakaran kecil label","unnamedLabel":"Label tanpa nama","photosCount":"{n} foto","ocrSaved":"Hasil OCR terdahulu disimpan; anda boleh mengenal pasti semula.","ocrUploadInitial":"Muat naik Foto 1 untuk memulakan OCR; semak maklumat selepas itu.","formEditing":"Mengedit rekod yang disimpan","errNoIndexedDB":"Pelayar ini tidak menyokong storan setempat IndexedDB","errDbUnavailable":"Pangkalan data tidak tersedia. Buka aplikasi melalui HTTPS/GitHub Pages","errReadPhoto":"Tidak dapat membaca fail imej","errCompressPhoto":"Tidak dapat memampatkan imej","busyPhoto":"Foto sedang diproses. Selesaikan operasi semasa dahulu.","chooseImage":"Sila pilih fail imej.","imageTooBig":"Imej melebihi 35 MB. Mampatkan dahulu.","loadingPhoto":"Membaca foto","photoNumberFile":"Foto {n}: {file}","addedPhoto":"Foto {n} ditambah ke kumpulan label semasa","photoFail":"Gagal membaca foto: {error}","needLabelPhoto":"Ambil foto label terlebih dahulu (Foto 1).","ocrInitializing":"Mengenal pasti label","ocrDownload":"Fail bahasa OCR dimuat turun semasa penggunaan pertama. Foto diproses pada peranti.","ocrLibraryMissing":"Modul OCR belum dimuatkan. Semak internet dan muat semula.","ocrRecognizing":"Mengenal pasti label","ocrPercent":"Pengecaman teks {pct}%","ocrReadFields":"Membaca nombor label, tarikh dan berat…","ocrDetailTitle":"Memperbaik Keterangan & Spesifikasi","ocrDetailDesc":"Membaca Keterangan dan Spesifikasi daripada baris cetakan berasingan…","ocrNone":"Tiada teks dikenal pasti","ocrStatusDone":"{n} medan dikenal pasti{confidence}. Semak Lot / Description / Spec / Part / Net.","confidence":" · keyakinan teks {pct}%","ocrMissing":"Tidak dapat membaca dengan yakin: {fields}. Semak foto dan isi secara manual; nilai yang tiada tidak akan diteka.","ocrFew":"Hanya beberapa medan dikenal pasti. Gunakan foto yang jelas, terang dan lurus atau edit secara manual.","ocrFinished":"OCR selesai: {n} medan ditemui. Sila semak ketepatannya.","ocrFailure":"OCR tidak berjaya: {error}. Anda masih boleh mengisi maklumat secara manual dan menyimpan foto.","ocrFailureStatus":"OCR gagal. Isi secara manual atau cuba lagi.","needLabelNo":"Sila masukkan Label No.","needTwoPhotos":"Setiap label memerlukan foto label (1) dan foto bahan (2); Foto 3 adalah pilihan.","needTwoNotice":"Tambah foto label dan foto bahan sebelum menyimpan (jumlah 2–3 foto).","confirmDuplicate":"Label {label} sudah mempunyai {n} kumpulan tersimpan. Tetap cipta kumpulan baharu?","savedState":"Disimpan · boleh diedit lagi","savedToast":"Label {label} disimpan ({n} foto).","saveFail":"Gagal menyimpan: {error}. Cuba foto lebih kecil atau semak ruang storan pelayar.","confirmDelete":"Padam Label {label} bersama semua fotonya? Tindakan ini tidak boleh dibatalkan.","deletedToast":"Kumpulan label dan foto telah dipadam.","noExcelRecords":"Tiada label tersimpan untuk dieksport.","excelMissing":"Modul Excel belum dimuatkan. Sambung ke internet dan muat semula.","excelTitle":"Menjana fail Excel","excelBuilding":"Menyusun foto dan maklumat dalam baris yang sama…","excelPhotoTitle":"Memasukkan foto kecil ke dalam Excel","excelPhotoDetail":"Label {label} · kumpulan {i}/{total}","excelWrapping":"Menjana fail Excel","excelWrappingDesc":"Menyiapkan satu lembaran kerja dan foto terbenam…","excelDone":"Excel berjaya dieksport: {n} kumpulan, foto dan maklumat dalam satu lembaran kerja.","excelFail":"Eksport Excel gagal: {error}","noBackupRecords":"Tiada label tersimpan untuk disandarkan.","zipMissing":"Modul ZIP belum dimuatkan. Sambung ke internet dan muat semula.","zipTitle":"Menyediakan sandaran foto","zipDescription":"Merangkumi foto resolusi tinggi dan rekod lengkap yang disimpan","zipProgress":"Menyediakan Label {label} ({i}/{total})","zipCompress":"Memampatkan foto","zipPercent":"Selesai {pct}%","zipDone":"Sandaran ZIP selesai dengan semua foto dan maklumat.","zipFail":"Eksport ZIP gagal: {error}","importTitle":"Membaca sandaran","importChecking":"Menyemak kandungan ZIP","errNoManifest":"Tiada records.json dalam ZIP. Ini bukan sandaran aplikasi.","errBadBackup":"Format sandaran tidak sah","importConfirm":"Sandaran ini mengandungi {n} kumpulan label. Rekod dengan ID sama akan dikemas kini; rekod lain dikekalkan. Teruskan?","errInvalidPhotoPath":"Laluan foto sandaran tidak sah","errMissingPhoto":"Foto sandaran tiada: {path}","importRestoring":"Memulihkan rekod label","importDone":"Sandaran diimport: {n} kumpulan label.","importFail":"Import sandaran gagal: {error}","deleteButton":"Padam kumpulan","ocrAfterRemove":"Muat naik foto label untuk pengecaman automatik.","errLocalStorage":"Storan setempat tidak tersedia: {error}. Gunakan Chrome / Edge terkini dan benarkan storan laman.","warningFile":"Anda membuka URL file://. Terbitkan folder melalui GitHub Pages (HTTPS) untuk OCR, storan dan PWA yang lebih stabil.","languageChanged":"Bahasa telah ditukar."}};
   // Shareable Excel package for Windows. Each ZIP includes the current .xlsx data and a local desktop converter.
   Object.assign(TRANSLATIONS.zh,{
     excelShareButton:'↓ Excel 共享版（Windows 一键生成 .xlsm）',
@@ -138,7 +138,7 @@
   Object.assign(TRANSLATIONS.zh,{fieldWarehouse:'倉庫編號',fieldLocation:'儲位',phWarehouse:'例如 WH01',phLocation:'例如 A-01-01',searchPlaceholder:'搜索 Label / Lot / 倉庫 / 儲位…'});
   Object.assign(TRANSLATIONS.en,{fieldWarehouse:'Warehouse No.',fieldLocation:'Storage Location',phWarehouse:'e.g. WH01',phLocation:'e.g. A-01-01',searchPlaceholder:'Search Label / Lot / Warehouse / Location…'});
   Object.assign(TRANSLATIONS.ms,{fieldWarehouse:'No. Gudang',fieldLocation:'Lokasi Simpanan',phWarehouse:'cth. WH01',phLocation:'cth. A-01-01',searchPlaceholder:'Cari Label / Lot / Gudang / Lokasi…'});
-  // V2.4.21: reusable, per-device OCR field regions (no cloud uploads).
+  // V2.4.22: reusable, per-device OCR field regions (no cloud uploads).
   Object.assign(TRANSLATIONS.zh,{templateStatusNone:'自动模板：尚未校准。请为品名和规格各框选并保存一次，以后拍照即可自动填写。',templateStatusReady:'自动模板：已校准两个字段，后续拍照自动读取。',templateStatusPartial:'自动模板：已校准 {n}/2 个字段。',templateCalibrate:'▣ 一次校准自动识别区域',templateReset:'清除自动模板',templateSaveArea:'✓ 保存此框选为自动区域',templateAreaSaved:'已保存 {field} 的自动识别区域。',templateNeedBox:'请先框选字段的完整文字区域。',templateResetConfirm:'清除本机保存的自动识别区域？现有记录和照片不会改变。',templateResetDone:'已清除自动模板。',templateReview:'模板识别无法确认文字，请使用框选识别或手动核对。'});
   Object.assign(TRANSLATIONS.en,{templateStatusNone:'Auto template: set Description and Spec regions once; future photos fill automatically.',templateStatusReady:'Auto template: both fields calibrated; future photos are read automatically.',templateStatusPartial:'Auto template: {n}/2 fields calibrated.',templateCalibrate:'▣ Set up auto OCR regions once',templateReset:'Clear auto template',templateSaveArea:'✓ Save selection as auto region',templateAreaSaved:'Saved auto region for {field}.',templateNeedBox:'Select the full text area first.',templateResetConfirm:'Clear saved OCR regions on this device? Records and photos remain unchanged.',templateResetDone:'Auto template cleared.',templateReview:'Template OCR is uncertain. Use manual selection or review the text.'});
   Object.assign(TRANSLATIONS.ms,{templateStatusNone:'Templat auto: tetapkan kawasan Keterangan dan Spesifikasi sekali untuk auto isi foto seterusnya.',templateStatusReady:'Templat auto: kedua-dua medan ditentukur; foto seterusnya dibaca automatik.',templateStatusPartial:'Templat auto: {n}/2 medan ditentukur.',templateCalibrate:'▣ Tetapkan kawasan OCR auto sekali',templateReset:'Kosongkan templat auto',templateSaveArea:'✓ Simpan pilihan sebagai kawasan auto',templateAreaSaved:'Kawasan auto {field} disimpan.',templateNeedBox:'Pilih keseluruhan kawasan teks dahulu.',templateResetConfirm:'Kosongkan kawasan OCR tersimpan pada peranti ini? Rekod dan foto dikekalkan.',templateResetDone:'Templat auto dikosongkan.',templateReview:'OCR templat tidak pasti. Pilih kawasan atau semak secara manual.'});
@@ -148,7 +148,7 @@
   function t(key,params={}) {let s=TRANSLATIONS[lang][key]||TRANSLATIONS.zh[key]||key;return s.replace(/\{(\w+)\}/g,(_,name)=>params[name]===undefined?'':String(params[name]));}
   function applyLanguage(){
     document.documentElement.lang=lang==='zh'?'zh-Hans':lang;
-    document.title=(lang==='zh'?'标签照片登记':lang==='ms'?'Pendaftaran Foto Label':'Label Photo Register')+' V2.4.21';
+    document.title=(lang==='zh'?'标签照片登记':lang==='ms'?'Pendaftaran Foto Label':'Label Photo Register')+' V2.4.22';
     document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);});
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);});
     document.querySelectorAll('[data-i18n-title]').forEach(el=>{el.title=t(el.dataset.i18nTitle);});
@@ -294,7 +294,7 @@
   // V2.4: field-by-field selection is an explicit fallback for damaged/faded labels.
   // Never silently apply these OCR guesses: the operator confirms/edit the result.
   let precisionImage=null, precisionField='description', precisionBox=null, precisionOrigin=null, precisionDragging=false;
-  let precisionGuided=false; // V2.4.21: operator-approved Description then Spec, no cross-field heuristics
+  let precisionGuided=false; // V2.4.22: operator-approved Description then Spec, no cross-field heuristics
   const OCR_TEMPLATE_KEY='label-photo-register-ocr-template-v2421';
   function getAutoTemplate(){try{const v=JSON.parse(localStorage.getItem(OCR_TEMPLATE_KEY)||'null');return v&&v.version===1?v:null;}catch(_){return null;}}
   function updateTemplateStatus(){
@@ -311,7 +311,10 @@
     const ref=bounds||{x:0,y:0,w:im.width,h:im.height};
     const a=[(coords[0]-ref.x)/ref.w,(coords[1]-ref.y)/ref.h,(coords[2]-ref.x)/ref.w,(coords[3]-ref.y)/ref.h];
     if(a.some(x=>!Number.isFinite(x)||x<-.03||x>1.03)||a[2]-a[0]<.015||a[3]-a[1]<.006)return null;
-    return {coords:a.map(v=>Math.max(0,Math.min(1,v))),mode:bounds?'label':'photo',aspect:ref.w/ref.h,imageAspect:im.width/im.height};
+    // Keep an additional full-photo reference: if the next photo's label detector
+    // misses the boundary, a visually comparable capture can still be aligned.
+    const photoCoords=[coords[0]/im.width,coords[1]/im.height,coords[2]/im.width,coords[3]/im.height];
+    return {coords:a.map(v=>Math.max(0,Math.min(1,v))),photoCoords,mode:bounds?'label':'photo',aspect:ref.w/ref.h,imageAspect:im.width/im.height,calibrationWidth:im.width,calibrationHeight:im.height};
   }
   function saveAutoTemplateArea(){
     const area=templateBoxForCurrentImage();if(!area){toast(t('templateNeedBox'));return;}
@@ -1075,17 +1078,17 @@
     if(kind==='spec'&&v.startsWith('-----'))return '';
     return v;
   }
-  // V2.4.21: Anchor actual value rows to printed horizontal rules, rather
+  // V2.4.22: Anchor actual value rows to printed horizontal rules, rather
   // than assuming that Description and Spec captions share a text baseline.
   // The first ruled value is Description; subsequent ruled values before
   // Part No. belong to the (possibly wrapped) Spec. Ambiguous layouts fall
   // back to manual review instead of cross-filling the two fields.
-  // V2.4.21: Determine printed value rows from real ink BEFORE the underline.
+  // V2.4.22: Determine printed value rows from real ink BEFORE the underline.
   // Blank separators are not text rows. In the supplied label, the rules at
   // y=337,364,392,421 include a blank divider at 364: taking three consecutive
   // rules misses the two-line Spec and can also discard Description.
   function layoutValueRows(image,tsv){
-    // V2.4.21: Associate actual ink-containing ruled rows with the field
+    // V2.4.22: Associate actual ink-containing ruled rows with the field
     // captions, not with a guessed equally-spaced row number. Some labels
     // contain an empty separator between Description and a two-line Spec.
     const w=image.width,h=image.height,found=findRuledLines(image);
@@ -1158,7 +1161,7 @@
       // Never invent missing lines in multi-line Spec: request review instead.
       const description=picked.description.length===1&&!failed.description?picked.description[0]:'';
       const spec=picked.spec.length===rows.length-1&&!failed.spec?mergeRecognizedLines(picked.spec):'';
-      return {parsed:{description,spec},raw:'[V2.4.21 ruled layout]\n'+debug.join('\n'),uncertain:!!(failed.description||failed.spec)};
+      return {parsed:{description,spec},raw:'[V2.4.22 ruled layout]\n'+debug.join('\n'),uncertain:!!(failed.description||failed.spec)};
     }finally{
       await worker.setParameters({tessedit_pageseg_mode:'3'}).catch(()=>{});
       if(image.close)image.close();
@@ -1213,7 +1216,7 @@
           const choices=[{value:firstValue,conf:firstConfidence},{value:secondValue,conf:secondConfidence}];
           if(row.tsvConf>=88)choices.push({value:tsvValue,conf:row.tsvConf});
           const winner=choices.filter(x=>x.value&&x.conf>=64).sort((a,b)=>b.conf-a.conf)[0];
-          // V2.4.21: A high-quality full-photo TSV reading can rescue a row
+          // V2.4.22: A high-quality full-photo TSV reading can rescue a row
           // when one repeat OCR pass reads the SAME prefix but adds noise.
           // This is evidence corroboration, not text completion or guessing.
           // Require both a strong TSV row and a visually similar crop reading.
@@ -1241,7 +1244,7 @@
       if(image.close)image.close();
     }
   }
-  // V2.4.21: Reconcile individual independently validated OCR rows rather
+  // V2.4.22: Reconcile individual independently validated OCR rows rather
   // than trusting the legacy Description/Spec crop groups. On some label
   // layouts the first Spec row is returned as both the second Description
   // candidate and the first Spec candidate. Match that overlap by BOTH
@@ -1252,7 +1255,7 @@
     const specRows=(scan?.candidates?.spec||[]).slice().sort((a,b)=>a.y-b.y);
     const height=scan?.imageHeight||1000;
     const trace=[];
-    if(!d.length||!specRows.length||specRows.length>3)return {parsed:{description:'',spec:''},raw:'[V2.4.21 line reconciliation] insufficient validated lines'};
+    if(!d.length||!specRows.length||specRows.length>3)return {parsed:{description:'',spec:''},raw:'[V2.4.22 line reconciliation] insufficient validated lines'};
     // An OCR crop may start above a line and include text belonging to the
     // neighboring field; its crop top is NOT the line's true y coordinate.
     // Compare independently recognized TEXT first, then check its order.
@@ -1274,9 +1277,9 @@
     trace.push(`Description candidates=${d.map(v=>Math.round(v.y)+':'+v.text).join(' / ')}`);
     trace.push(`Spec candidates=${specRows.map(v=>Math.round(v.y)+':'+v.text).join(' / ')}`);
     trace.push(`unique=${unique.length} matchedSpec=${duplicate.length} ordered=${ordered} validated=${independent&&!!safe.description&&!!safe.spec}`);
-    return {parsed:safe,raw:'[V2.4.21 line reconciliation]\n'+trace.join('\n')};
+    return {parsed:safe,raw:'[V2.4.22 line reconciliation]\n'+trace.join('\n')};
   }
-  // V2.4.21: Combine independent evidence without assuming that the
+  // V2.4.22: Combine independent evidence without assuming that the
   // Description caption and its value occupy the same baseline. Some printed
   // labels place the value ABOVE its caption; other OCR passes join them.
   // No template strings or material names are hardcoded here.
@@ -1346,9 +1349,9 @@
       unique.every((e,i)=>i===0||e.y>unique[i-1].y+12);
     log.push('spec candidates='+allSpecLike.length+' verified='+unique.length+' complete='+!!specReady);
     const proposed={description:pickedDescription?.value||'',spec:specReady?mergeRecognizedLines(unique.map(e=>e.tsv)):''};
-    return {parsed:preventFieldCrossing(proposed),raw:'[V2.4.21 raw + region corroboration]\n'+log.join('\n')};
+    return {parsed:preventFieldCrossing(proposed),raw:'[V2.4.22 raw + region corroboration]\n'+log.join('\n')};
   }
-  // V2.4.21: Independently scan Description from its own printed row and Spec
+  // V2.4.22: Independently scan Description from its own printed row and Spec
   // from the subsequent multi-line value block.  Never use the older TSV
   // classification (which mistook the first Spec line for Description) as a
   // replacement for either field.  Fail closed when anchors disagree.
@@ -1365,7 +1368,7 @@
       let descriptionIndependent='';
       let specIndependent=[];
       if(!part||!desc||!(desc.y<part.y)|| (source&&desc.y<=source.y)){
-        return {parsed:{description:'',spec:''},raw:'[V2.4.21 anchored OCR unavailable: caption anchors missing or unordered]'};
+        return {parsed:{description:'',spec:''},raw:'[V2.4.22 anchored OCR unavailable: caption anchors missing or unordered]'};
       }
       // Source and Part are real text anchors from the photograph, not a
       // hardcoded photo-height percentage.  The value column begins at Part.
@@ -1374,7 +1377,7 @@
       const descBox=[x0,Math.max(0,desc.y-dy),x1,Math.min(h,desc.y+desc.h+dy)];
       const specBox=[x0,Math.min(h,desc.y+desc.h+dy+2),x1,Math.max(0,part.y-Math.round(h*.018))];
       if(descBox[3]-descBox[1]<12||specBox[3]-specBox[1]<24||specBox[1]>=specBox[3]){
-        return {parsed:{description:'',spec:''},raw:'[V2.4.21 anchored OCR unavailable: invalid crop sizes]'};
+        return {parsed:{description:'',spec:''},raw:'[V2.4.22 anchored OCR unavailable: invalid crop sizes]'};
       }
       const readings=async(box,psm,field)=>{
         await worker.setParameters({tessedit_pageseg_mode:psm});
@@ -1408,13 +1411,13 @@
       const description=await readings(descBox,'7','description');
       const spec=await readings(specBox,'6','spec');
       return {parsed:preventFieldCrossing({description,spec}),descriptionCandidate,
-        descriptionIndependent,specIndependent,raw:'[V2.4.21 anchored OCR]\n'+log.join('\n')};
+        descriptionIndependent,specIndependent,raw:'[V2.4.22 anchored OCR]\n'+log.join('\n')};
     }finally{
       await worker.setParameters({tessedit_pageseg_mode:'3'}).catch(()=>{});
       if(image.close)image.close();
     }
   }
-  // V2.4.21: Reconcile only independently observed text, never synthesize
+  // V2.4.22: Reconcile only independently observed text, never synthesize
   // a missing character. Compare raw whole-photo lines with a second crop.
   function recoverFromIndependentLines(raw,anchored){
     const rows=safeString(raw).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
@@ -1461,9 +1464,9 @@
       }
       log.push(`Spec independent lines=${candidate.length} corroborated=${matched.length} ${spec?'accepted':'needs manual review'}`);
     }
-    return {parsed:preventFieldCrossing({description,spec}),raw:'[V2.4.21 independent evidence]\n'+log.join('\n')};
+    return {parsed:preventFieldCrossing({description,spec}),raw:'[V2.4.22 independent evidence]\n'+log.join('\n')};
   }
-  // V2.4.21: recover an explicitly observed word split by OCR line wrapping.
+  // V2.4.22: recover an explicitly observed word split by OCR line wrapping.
   // Requires evidence from the full-photo text AND high-confidence independent
   // TSV words. Does not use any particular material name or dictionary.
   function recoverWrappedSpecEvidence(raw,scan){
@@ -1473,7 +1476,7 @@
     const descIndex=lines.findIndex(v=>/\bDescription\b/i.test(v));
     const partIndex=lines.findIndex((v,i)=>i>descIndex&&/\bPart\s*No\.?\b/i.test(v));
     const log=[];
-    if(descIndex<0||partIndex<=descIndex+1)return {parsed:{description:'',spec:''},raw:'[V2.4.21 wrapped evidence] printed anchors not verified'};
+    if(descIndex<0||partIndex<=descIndex+1)return {parsed:{description:'',spec:''},raw:'[V2.4.22 wrapped evidence] printed anchors not verified'};
     const after=lines[descIndex].replace(/^.*?\bDescription\s*[:：]?\s*/i,'').trim();
     const previous=lines[descIndex-1]||'';
     const candidateDescription=(after.length>=3?after:previous).replace(/^[^A-Za-z0-9]+/,'').trim();
@@ -1491,7 +1494,7 @@
         !/\b(?:Spec|Description|Source|NET|Gross|Part)\b/i.test(r.value));
     if(meaningful.length!==1){
       log.push(`spec long lines=${meaningful.length} (not single-line wrap)`);
-      return {parsed:{description,spec:''},raw:'[V2.4.21 wrapped evidence]\n'+log.join('\n')};
+      return {parsed:{description,spec:''},raw:'[V2.4.22 wrapped evidence]\n'+log.join('\n')};
     }
     const main=meaningful[0];
     const specSupport=evidence.some(e=>e.tsvConf>=85&&norm(e.tsv).length>=12&&
@@ -1506,16 +1509,16 @@
     const spec=specSupport&&suffixSupported&&follows&&/[a-z]$/i.test(main.value)?
       (main.value+suffix).replace(/\s+([),])/g,'$1'):'';
     log.push(`spec main=${specSupport?'confirmed':'unconfirmed'} suffix=${suffixSupported?'confirmed':'unconfirmed'} contiguous=${follows} ${spec?'complete':'review'}`);
-    return {parsed:preventFieldCrossing({description,spec}),raw:'[V2.4.21 wrapped evidence]\n'+log.join('\n')};
+    return {parsed:preventFieldCrossing({description,spec}),raw:'[V2.4.22 wrapped evidence]\n'+log.join('\n')};
   }
-  // V2.4.21: Some labels print their Spec caption AFTER its one-line value,
+  // V2.4.22: Some labels print their Spec caption AFTER its one-line value,
   // and the Description caption after both Description and Spec values.
   // Full-page OCR preserves the caption order better than cropped line OCR.
   // Only recover when original OCR and high-confidence TSV evidence agree;
   // never assume any specific material name, specification or spelling.
   function recoverReverseCaptionOrder(raw,scan){
     const lines=safeString(raw).split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
-    const log=['[V2.4.21 reverse caption evidence]'];
+    const log=['[V2.4.22 reverse caption evidence]'];
     const specAt=lines.findIndex(v=>/^\s*(?:[A-Za-z]{0,3}\s+)?Spec\s*[:：]?\s*$/i.test(v));
     const descAt=lines.findIndex((v,i)=>i>specAt&&/^\s*Description\s*[:：]?\s*$/i.test(v));
     const sourceAt=lines.findIndex(v=>/\bSource\b/i.test(v));
@@ -1550,13 +1553,13 @@
     const result=preventFieldCrossing({description:mergeRecognizedLines(descriptions.map(v=>v.tsv)),spec:candidateSpec.tsv});
     return {parsed:result,raw:log.join('\n')};
   }
-  // V2.4.21: For the observed layout with Description text on its caption row,
+  // V2.4.22: For the observed layout with Description text on its caption row,
   // followed by additional Description rows and a short Spec value ABOVE Spec's
   // caption, reconstruct from spatially ordered, independently observed lines.
   // No names, material types or specifications are built into this rule.
   function recoverCaptionFollowingValue(raw,scan){
     const lines=safeString(raw).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
-    const log=['[V2.4.21 caption-following-value evidence]'];
+    const log=['[V2.4.22 caption-following-value evidence]'];
     const normalized=s=>safeString(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
     const sourceAt=lines.findIndex(s=>/\bSource\b/i.test(s));
     const descAt=lines.findIndex((s,i)=>i>sourceAt&&/\bDescription\b/i.test(s));
@@ -1605,13 +1608,13 @@
     log.push('validated='+Boolean(proposed.description&&proposed.spec));
     return {parsed:proposed,raw:log.join('\n')};
   }
-  // V2.4.21: A caption can precede TWO Description rows followed by a short
+  // V2.4.22: A caption can precede TWO Description rows followed by a short
   // Spec value immediately ABOVE the printed Spec caption. This is a separate
   // evidence-based path, not a generic reclassification of arbitrary rows.
   // Every output line must be witnessed by both the full-page text and an
   // independently OCR-read physical row. Never infer a value from its meaning.
   function recoverDescriptionWithTrailingSpec(raw,scan){
-    const log=['[V2.4.21 caption-separated field evidence]'];
+    const log=['[V2.4.22 caption-separated field evidence]'];
     const rawLines=safeString(raw).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const norm=x=>safeString(x).toUpperCase().replace(/[^A-Z0-9]/g,'');
     const clean=x=>safeString(x).replace(/^\s*[^A-Za-z0-9(]{0,5}\s*/,'').replace(/\s*[|_]+\s*$/,'').trim();
@@ -1675,12 +1678,12 @@
     log.push('verified='+Boolean(proposed.description&&proposed.spec));
     return {parsed:proposed,raw:log.join('\n'),layout:true};
   }
-  // V2.4.21: For labels with the first Description value ABOVE its printed
+  // V2.4.22: For labels with the first Description value ABOVE its printed
   // Description caption and the next Description value below it, the final
   // one-line Spec appears BEFORE the Spec caption. Prefer verified physical
   // row order to the old fallback which confused row two with Spec.
   function recoverSplitCaptionFields(raw,scan){
-    const log=['[V2.4.21 split-caption row assignment]'];
+    const log=['[V2.4.22 split-caption row assignment]'];
     const lines=safeString(raw).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const norm=x=>safeString(x).toUpperCase().replace(/[^A-Z0-9]/g,'');
     const src=lines.findIndex(x=>/\bSource\b/i.test(x));
@@ -1727,7 +1730,7 @@
     log.push('validated='+Boolean(proposal.description&&proposal.spec));
     return {parsed:proposal,raw:log.join('\n')};
   }
-  // V2.4.21: fixed physical-label template. Detect a neutral rectangular label,
+  // V2.4.22: fixed physical-label template. Detect a neutral rectangular label,
   // normalize its canvas, then OCR independent Description and Spec bands.
   // Never infer the actual material text from a stored sample/known phrase.
   const FIXED_LABEL_TEMPLATE={description:[.22,.235,.94,.295],spec:[.22,.305,.94,.395]};
@@ -1790,7 +1793,7 @@
     const image=await imageToBitmap(photoBlob);
     try{
       const bounds=detectFixedLabel(image);
-      if(!bounds)return {parsed:{description:'',spec:''},raw:'[V2.4.21 fixed template] label boundary not reliable; manual precision selection available'};
+      if(!bounds)return {parsed:{description:'',spec:''},raw:'[V2.4.22 fixed template] label boundary not reliable; manual precision selection available'};
       const out={description:'',spec:''},notes=[];
       for(const field of ['description','spec']){
         const crop=fixedTemplateCrop(image,bounds,FIXED_LABEL_TEMPLATE[field]);
@@ -1811,25 +1814,34 @@
         }
         notes.push(`${field} rows=${a.rows.length}/${b.rows.length} agree=${same} conf=${Math.round(confidence)} A=${a.rows.join(' / ')} B=${b.rows.join(' / ')} ${out[field]?'accepted':'review'}`);
       }
-      return {parsed:preventFieldCrossing(out),raw:`[V2.4.21 fixed template] bounds=${[bounds.x,bounds.y,bounds.w,bounds.h].map(Math.round).join(',')} rows=${bounds.detectedRows}\n${notes.join('\n')}`};
+      return {parsed:preventFieldCrossing(out),raw:`[V2.4.22 fixed template] bounds=${[bounds.x,bounds.y,bounds.w,bounds.h].map(Math.round).join(',')} rows=${bounds.detectedRows}\n${notes.join('\n')}`};
     }finally{await worker.setParameters({tessedit_pageseg_mode:'3'}).catch(()=>{});if(image.close)image.close();}
   }
-  // V2.4.21: independently crop each field using a reusable one-time calibration.
+  // V2.4.22: independently crop each field using a reusable one-time calibration.
   // When positioning is uncertain, do NOT use the old cross-field assignment.
+  // V2.4.22: use the calibrated label rectangle when found; otherwise only
+  // use captured photo coordinates when framing is reasonably similar.
+  // This does NOT attempt arbitrary perspective correction.
   function autoFieldBox(template,image,bounds,field){
-    const f=template?.fields?.[field];if(!f||!Array.isArray(f.coords)||f.coords.length!==4)return null;
-    let ref;
-    if(f.mode==='label'){
-      if(!bounds)return null;
-      ref=bounds;
-    }else{
-      ref={x:0,y:0,w:image.width,h:image.height};
-      if(Math.abs(image.width/image.height-f.imageAspect)>f.imageAspect*.10)return null;
+    const f=template?.fields?.[field];
+    if(!f||!Array.isArray(f.coords)||f.coords.length!==4)return {box:null,reason:'template field missing'};
+    const validCoords=c=>Array.isArray(c)&&c.length===4&&c.every(Number.isFinite)&&c[0]>=0&&c[1]>=0&&c[2]<=1&&c[3]<=1&&c[2]-c[0]>=.012&&c[3]-c[1]>=.005;
+    const currentAspect=image.width/image.height;
+    const photoComparable=Number.isFinite(f.imageAspect)&&Math.abs(currentAspect-f.imageAspect)/f.imageAspect<=.08;
+    const makeBox=(ref,c)=>[ref.x+ref.w*c[0],ref.y+ref.h*c[1],ref.x+ref.w*c[2],ref.y+ref.h*c[3]];
+    const imageRef={x:0,y:0,w:image.width,h:image.height};
+    if(f.mode==='label'&&bounds&&Number.isFinite(f.aspect)&&Math.abs(bounds.w/bounds.h-f.aspect)/f.aspect<=.25&&validCoords(f.coords)){
+      return {box:makeBox(bounds,f.coords),reason:'label-aligned'};
     }
-    if(Math.abs(ref.w/ref.h-f.aspect)>f.aspect*.22)return null;
-    const [x0,y0,x1,y1]=f.coords;
-    if(![x0,y0,x1,y1].every(Number.isFinite)||x0<0||y0<0||x1>1||y1>1||x1-x0<.012||y1-y0<.005)return null;
-    return [ref.x+ref.w*x0,ref.y+ref.h*y0,ref.x+ref.w*x1,ref.y+ref.h*y1];
+    if(photoComparable&&validCoords(f.photoCoords)){
+      return {box:makeBox(imageRef,f.photoCoords),reason:'photo-fallback (check framing)'};
+    }
+    if(f.mode==='photo'&&photoComparable&&validCoords(f.coords)){
+      return {box:makeBox(imageRef,f.coords),reason:'photo-calibrated'};
+    }
+    // Older V2.4.22 label-mode templates lack photoCoords; cannot safely
+    // infer an original photo crop from their label-relative coordinates.
+    return {box:null,reason:f.mode==='label'&&!f.photoCoords?'legacy label template: recalibrate once':'alignment uncertain: recalibrate using same framing'};
   }
   function cleanAutoText(text){
     const rows=safeString(text).replace(/\r/g,'').split('\n').map(v=>v.trim().replace(/\s+/g,' '))
@@ -1844,9 +1856,10 @@
   async function recognizeAutoTemplate(worker,blob){
     const image=await imageToBitmap(blob);
     const template=getAutoTemplate();
-    const log=['[V2.4.21 independent automatic template]'];
+    const log=['[V2.4.22 independent automatic template]'];
     try{
       const bounds=detectFixedLabel(image);
+      log.push('template='+Boolean(template)+' bounds='+(bounds?[bounds.x,bounds.y,bounds.w,bounds.h].map(Math.round).join(','):'unavailable')+' image='+image.width+'x'+image.height);
       if(!template?.fields?.description||!template?.fields?.spec){
         // An uncalibrated field has no proven physical boundary. Do not
         // repeat earlier versions' incorrect automatic cross-field guesses.
@@ -1854,8 +1867,9 @@
       }
       const out={description:'',spec:''};
       for(const field of ['description','spec']){
-        const box=autoFieldBox(template,image,bounds,field);
-        if(!box){log.push(field+': image alignment uncertain, review needed');continue;}
+        const matched=autoFieldBox(template,image,bounds,field);
+        const box=matched.box;
+        if(!box){log.push(field+': '+matched.reason+'; no automatic overwrite');continue;}
         const w=box[2]-box[0],h=box[3]-box[1];
         if(w<35||h<16){log.push(field+': crop too small');continue;}
         const crop=document.createElement('canvas');crop.width=Math.min(2400,Math.round(w*2));crop.height=Math.min(1100,Math.round(h*2));
@@ -1874,18 +1888,18 @@
           // Prefer text with higher OCR confidence, not a hardcoded known label.
           out[field]=a.confidence>=b.confidence?a.text:b.text;
         }
-        log.push(`${field} crop=${box.map(v=>Math.round(v)).join(',')} conf=${Math.round(a.confidence)}/${Math.round(b.confidence)} agreement=${equal} A=${a.text} B=${b.text} ${out[field]?'auto-filled':'review'}`);
+        log.push(`${field} mode=${matched.reason} crop=${box.map(v=>Math.round(v)).join(',')} conf=${Math.round(a.confidence)}/${Math.round(b.confidence)} agreement=${equal} A=${a.text} B=${b.text} ${out[field]?'auto-filled':'review'}`);
       }
       // Physical crops never cross-assign results. Reject large duplicate text.
       if(out.description&&out.spec&&out.description===out.spec){out.description='';out.spec='';log.push('duplicate fields rejected');}
       return {parsed:out,raw:log.join('\n')};
     }finally{await worker.setParameters({tessedit_pageseg_mode:'3'}).catch(()=>{});if(image.close)image.close();}
   }
-  // V2.4.21: one final assignment path for Description + Spec.
+  // V2.4.22: one final assignment path for Description + Spec.
   // Legacy region heuristics remain in the source for comparison only; they
   // are no longer allowed to overwrite fields in the live OCR flow.
   function assignTemplateRows(raw,scan){
-    const trace=['[V2.4.21 unified row assignment]'];
+    const trace=['[V2.4.22 unified row assignment]'];
     const norm=v=>safeString(v).toUpperCase().replace(/[^A-Z0-9]/g,'');
     const edit=(a,b)=>{
       a=norm(a);b=norm(b);if(!a||!b)return 1;
@@ -2261,7 +2275,7 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 
-// V2.4.21: OCR raw text viewing only. Do not alter recognition or persistence.
+// V2.4.22: OCR raw text viewing only. Do not alter recognition or persistence.
 (function(){
   'use strict';
   function init(){
