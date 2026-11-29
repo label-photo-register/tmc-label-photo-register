@@ -41,7 +41,7 @@
 .precision-alt button{margin:5px 0 0;display:block;width:100%;padding:7px;border:0;border-radius:7px;text-align:left;background:#edf4fc;color:#164c7f;overflow-wrap:anywhere}
 @media(max-width:600px){.precision-overlay{padding:5px}.precision-dialog{padding:12px;border-radius:12px;max-height:calc(100dvh - 10px)}.precision-image-wrap{max-height:47dvh}}
 
-/* V2.4.9 OCR raw text viewer: expanded and resizable without changing OCR or saved data. */
+/* V2.4.10 OCR raw text viewer: expanded and resizable without changing OCR or saved data. */
 .ocr-details pre#ocr-raw{height:360px;min-height:190px;max-height:72vh;overflow:auto;resize:vertical;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;-webkit-overflow-scrolling:touch;}
 .ocr-details.ocr-raw-expanded pre#ocr-raw{height:auto;min-height:360px;max-height:none;resize:vertical;overflow:visible;}
 .ocr-raw-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px;}
