@@ -5,7 +5,7 @@
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="#142d49" name="theme-color"/>
 <meta content="标签拍照识别，每个标签绑定 2–3 张照片，导出含照片的 Excel。" data-i18n-content="pageDescription" name="description"/>
-<title>Label Photo Register V2.4.20</title>
+<title>Label Photo Register V2.4.21</title>
 <link href="manifest.webmanifest?v=2.4.0" rel="manifest"/>
 <link href="icon-192.png" rel="icon" type="image/png"/>
 <link href="icon-192.png" rel="apple-touch-icon"/>
@@ -14,12 +14,12 @@
 <script defer="" src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script defer="" src="app.js?v=2.4.20"></script>
+<script defer="" src="app.js?v=2.4.21"></script>
 </head>
 <body>
 <div class="app">
 <header class="topbar">
-<div class="brand"><span class="brand-icon"><img alt="Label Photo Register icon" src="icon.svg"/></span><span><b>TMC Label Photo Register</b><small data-i18n="brandSub">智能标签照片登记 · V2.4.20</small></span></div>
+<div class="brand"><span class="brand-icon"><img alt="Label Photo Register icon" src="icon.svg"/></span><span><b>TMC Label Photo Register</b><small data-i18n="brandSub">智能标签照片登记 · V2.4.21</small></span></div>
 <div class="language-switch"><label data-i18n="language" for="language-select">语言</label><select aria-label="Language / Bahasa / 语言" id="language-select"><option value="zh">中文</option><option value="en">English</option><option value="ms">Bahasa Melayu</option></select></div><span class="local-pill"><span class="dot"></span><span data-i18n="localOnly">仅储存在本机</span></span>
 </header>
 <section class="hero">
@@ -55,6 +55,10 @@
   <button class="button button-outline" data-i18n="precisionOpen" id="btn-precision" type="button">▣ 单字段框选识别</button>
   <p data-i18n="precisionLaunchHelp">如果自动结果不准确，可圈出标签上的实际文字，单独重新识别并确认。图片只在本机处理。</p>
 </div>
+<div class="precision-launch" id="template-setup-box">
+  <p id="template-status" aria-live="polite">自动模板：尚未校准。</p>
+  <div class="photo-actions"><button type="button" class="button button-outline" id="btn-template-calibrate" data-i18n="templateCalibrate">▣ 一次校准自动识别区域</button><button type="button" class="button button-secondary" id="btn-template-reset" data-i18n="templateReset">清除自动模板</button></div>
+</div>
 <details class="ocr-details" id="ocr-details"><summary data-i18n="ocrRawSummary">查看识别原文（用于检查不清楚的字段）</summary><div class="ocr-raw-tools" role="group" aria-label="OCR text controls"><button type="button" class="ocr-tool-button" id="ocr-expand" aria-expanded="false">展开全文</button><button type="button" class="ocr-tool-button" id="ocr-fullscreen">全屏查看</button><button type="button" class="ocr-tool-button" id="ocr-copy">复制原文</button></div><pre data-i18n="ocrNoText" id="ocr-raw">暂无识别内容</pre></details>
 <div class="section-title form-heading"><div><span class="step">02</span><div><h2 data-i18n="detailsHeading">标签资料</h2><p data-i18n="detailsDesc">自动填写后仍可手动修正。重量、料号与批号会按原格式保存。</p></div></div><span class="form-hint" data-i18n="required">* 必填</span></div>
 <form autocomplete="off" id="record-form">
@@ -89,6 +93,7 @@
     <div class="precision-image-wrap"><canvas id="precision-canvas" aria-label="Label photo for selecting OCR area"></canvas></div>
     <p class="precision-tip" id="precision-tip" data-i18n="precisionSelect">在照片上拖动，框选需要识别的文字。</p>
     <div class="precision-actions"><button class="button button-outline" id="precision-read" type="button" data-i18n="precisionRead" disabled>重新识别框选区域</button><button class="button button-primary" id="precision-use" type="button" data-i18n="precisionApply" disabled>确认并填入字段</button></div>
+    <div class="precision-actions"><button type="button" id="precision-save-template" class="button button-outline" data-i18n="templateSaveArea">✓ 保存此框选为自动区域</button></div>
     <img id="precision-crop-preview" class="precision-crop-preview" alt="Selected text crop" hidden />
     <label class="precision-result"><span data-i18n="precisionResult">识别结果（可直接修改文字）</span><textarea id="precision-result" rows="3" placeholder="" disabled></textarea></label>
     <div class="precision-alt" id="precision-alt" hidden><span data-i18n="precisionAlternative">另一种识别结果（点选可替换）</span><button type="button" id="precision-alt-value"></button></div>
