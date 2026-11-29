@@ -5,7 +5,7 @@
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="#142d49" name="theme-color"/>
 <meta content="标签拍照识别，每个标签绑定 2–3 张照片，导出含照片的 Excel。" data-i18n-content="pageDescription" name="description"/>
-<title>Label Photo Register V2.4.19</title>
+<title>Label Photo Register V2.4.20</title>
 <link href="manifest.webmanifest?v=2.4.0" rel="manifest"/>
 <link href="icon-192.png" rel="icon" type="image/png"/>
 <link href="icon-192.png" rel="apple-touch-icon"/>
@@ -14,12 +14,12 @@
 <script defer="" src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script defer="" src="app.js?v=2.4.18"></script>
+<script defer="" src="app.js?v=2.4.20"></script>
 </head>
 <body>
 <div class="app">
 <header class="topbar">
-<div class="brand"><span class="brand-icon"><img alt="Label Photo Register icon" src="icon.svg"/></span><span><b>TMC Label Photo Register</b><small data-i18n="brandSub">智能标签照片登记 · V2.4.19</small></span></div>
+<div class="brand"><span class="brand-icon"><img alt="Label Photo Register icon" src="icon.svg"/></span><span><b>TMC Label Photo Register</b><small data-i18n="brandSub">智能标签照片登记 · V2.4.20</small></span></div>
 <div class="language-switch"><label data-i18n="language" for="language-select">语言</label><select aria-label="Language / Bahasa / 语言" id="language-select"><option value="zh">中文</option><option value="en">English</option><option value="ms">Bahasa Melayu</option></select></div><span class="local-pill"><span class="dot"></span><span data-i18n="localOnly">仅储存在本机</span></span>
 </header>
 <section class="hero">
@@ -51,7 +51,8 @@
 </div>
 <div class="ocr-bar"><div><strong data-i18n="ocrHeading">标签识别（OCR）</strong><span data-i18n="ocrIntro" id="ocr-status">优先读取 QR Code 的完整批号，再分行识别品名和规格。</span></div><button class="button button-outline small" data-i18n="ocrAgain" id="btn-ocr" type="button">↻ 重新识别</button></div>
 <div class="precision-launch">
-  <button class="button button-outline" data-i18n="precisionOpen" id="btn-precision" type="button">▣ 框选品名 / 规格，精准识别</button>
+  <button class="button button-primary" id="btn-guided-ocr" type="button" data-i18n="guidedOpen">▣ 双区域引导识别（先品名、后规格）</button>
+  <button class="button button-outline" data-i18n="precisionOpen" id="btn-precision" type="button">▣ 单字段框选识别</button>
   <p data-i18n="precisionLaunchHelp">如果自动结果不准确，可圈出标签上的实际文字，单独重新识别并确认。图片只在本机处理。</p>
 </div>
 <details class="ocr-details" id="ocr-details"><summary data-i18n="ocrRawSummary">查看识别原文（用于检查不清楚的字段）</summary><div class="ocr-raw-tools" role="group" aria-label="OCR text controls"><button type="button" class="ocr-tool-button" id="ocr-expand" aria-expanded="false">展开全文</button><button type="button" class="ocr-tool-button" id="ocr-fullscreen">全屏查看</button><button type="button" class="ocr-tool-button" id="ocr-copy">复制原文</button></div><pre data-i18n="ocrNoText" id="ocr-raw">暂无识别内容</pre></details>
